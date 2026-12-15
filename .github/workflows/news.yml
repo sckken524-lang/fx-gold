@@ -13,8 +13,24 @@ jobs:
       - name: Fetch RSS
         run: |
           python3 - <<'PY'
-          import json, urllib.request, email.utils, datetime as dt
+          import json, time, urllib.request, urllib.parse, email.utils, datetime as dt
           import xml.etree.ElementTree as ET
+          old = {}
+          try:
+              for x in json.load(open("news.json", encoding="utf-8"))["items"]:
+                  if x.get("z"):
+                      old[x["l"]] = x["z"]
+          except Exception:
+              pass
+          def tr(t):
+              try:
+                  u = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=zh-CN&dt=t&q=" + urllib.parse.quote(t)
+                  r = json.loads(urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0"}), timeout=15).read())
+                  time.sleep(0.3)
+                  return "".join(p[0] for p in r[0] if p and p[0])
+              except Exception as e:
+                  print("tr fail", e)
+                  return ""
           FEEDS = [("Investing.com 外汇", "https://www.investing.com/rss/news_1.rss"),
                    ("Investing.com 经济", "https://www.investing.com/rss/news_95.rss"),
                    ("Investing.com 商品", "https://www.investing.com/rss/news_11.rss"),
@@ -42,9 +58,12 @@ jobs:
               except Exception as e:
                   print("fail", name, e)
           out.sort(key=lambda x: x["d"], reverse=True)
+          out = out[:40]
+          for x in out:
+              x["z"] = old.get(x["l"]) or tr(x["t"])
           if out:
-              json.dump({"updated": dt.datetime.now(dt.timezone.utc).isoformat(), "items": out[:40]},
-                        open("news.json", "w"), ensure_ascii=False)
+              json.dump({"updated": dt.datetime.now(dt.timezone.utc).isoformat(), "items": out},
+                        open("news.json", "w", encoding="utf-8"), ensure_ascii=False)
           PY
       - name: Commit
         run: |

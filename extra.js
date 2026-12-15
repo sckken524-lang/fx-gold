@@ -43,4 +43,15 @@ function fix(){
     el.innerHTML='<b>黄金 vs 美元指数</b>：60日 '+(r60==null?'--':r60.toFixed(2))+'，20日 '+(r20==null?'--':r20.toFixed(2))+'<div class="t">'+desc(r60)+'；近20日 黄金 '+sg(pf(a))+'%，美元指数 '+sg(pf(b))+'%</div>';
   }).catch(function(){})}
 setTimeout(fix,14000);
+})();(function(){
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function apply(){
+  var box=document.getElementById('hl');if(!box)return;
+  fetch('news.json?t='+Date.now()).then(function(r){return r.json()}).then(function(j){
+    var m={};(j.items||[]).forEach(function(x){if(x.z)m[x.l]=x});
+    Array.prototype.forEach.call(box.querySelectorAll('.news a'),function(a){
+      var x=m[a.getAttribute('href')];
+      if(x&&!a.dataset.zh){a.dataset.zh=1;a.innerHTML=esc(x.z)+'<span style="display:block;color:var(--mut);font-size:12.5px;margin-top:2px">'+esc(x.t)+'</span>'}})
+  }).catch(function(){})}
+setTimeout(apply,2500);setTimeout(apply,6000);
 })();

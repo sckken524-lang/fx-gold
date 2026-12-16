@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hyperliquid 黄金·外汇行情</title>
+<style>
+:root{
+  --bg:#edf0f3; --card:#ffffff; --ink:#1a2530; --sub:#6b7885; --line:#dde2e8;
+  --gold:#a8760a; --up:#d6372f; --down:#16915a; --tab:#dfe4ea;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#141a21; --card:#1d252e; --ink:#e8edf2; --sub:#8c99a6; --line:#2a343f;
+        --gold:#e0a93a; --up:#ff6b61; --down:#3dc088; --tab:#26303a;}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
+body{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 32px}
+h1{font-size:20px;margin:6px 0 2px;font-weight:700}
+.meta{font-size:12px;color:var(--sub);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.meta button{border:1px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:8px;padding:4px 10px;font-size:12px}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 10px;padding-bottom:2px}
+.tabs button{flex:none;border:0;background:var(--tab);color:var(--ink);
+  padding:8px 14px;border-radius:999px;font-size:14px}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
+.list{background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:13px 14px;
+  border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.name{font-weight:650;font-size:16px}
+.name small{color:var(--sub);font-weight:400;font-size:12px;margin-left:6px}
+.px{font-size:17px;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
+.sub{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
+.chg{font-size:13px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.up{color:var(--up)} .down{color:var(--down)}
+.state{padding:26px 16px;text-align:center;color:var(--sub);font-size:14px;line-height:1.6}
+.state b{color:var(--ink)}
+.note{font-size:12px;color:var(--sub);line-height:1.6;margin-top:14px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>黄金·外汇行情</h1>
+  <div class="meta">
+    <span><i class="dot"></i> 数据来自 Hyperliquid 永续合约</span>
+    <span id="time">加载中…</span>
+    <button id="refresh" type="button">刷新</button>
+  </div>
+
+  <div class="tabs" id="tabs" role="group" aria-label="分类"></div>
+  <div class="list" id="list"><div class="state">正在加载行情…</div></div>
+
+  <p class="note">
+    涨红跌绿。价格是链上永续合约的标记价，与现货黄金、外汇报价会有小幅偏差，适合看趋势，不适合当精确报价。
+    资金费率为每小时费率，年化 = 每小时费率 × 24 × 365。
+  </p>
+</div>
+
+<script>
+const API = "https://api.hyperliquid.xyz/info";
+const CATS = [
+  {id:"metal",  label:"贵金属", re:/^(GOLD|SILVER|PLATINUM|PALLADIUM|COPPER|XAU|XAG|XPT|XPD)/i},
+  {id:"fx",     label:"外汇",   re:/^(EUR|JPY|GBP|AUD|CHF|CAD|NZD|CNH|CNY|DXY|USDJPY|USDCNH|USDCHF)/i},
+  {id:"energy", label:"能源",   re:/^(CL|WTI|OIL|BRENT|NATGAS|NG)$/i},
+  {id:"index",  label:"指数",   re:/^(XYZ100|SP500|US500|US100|US30|NDX|SPX|DJI|NIKKEI|JP225|HK50|DE40)/i},
+  {id:"stock",  label:"股票",   re:/.*/}
+];
+let active = "metal", data = [], timer = null;
+
+function catOf(sym){ return CATS.find(c => c.re.test(sym)).id; }
+
+function fmtPrice(v){
+  if(!isFinite(v)) return "—";
+  const d = v >= 1000 ? 2 : v >= 10 ? 3 : v >= 1 ? 4 : 5;
+  return v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+}
+function fmtBig(v){
+  if(!isFinite(v)) return "—";
+  if(v >= 1e9) return (v/1e9).toFixed(2)+"B";
+  if(v >= 1e6) return (v/1e6).toFixed(2)+"M";
+  if(v >= 1e3) return (v/1e3).toFixed(1)+"K";
+  return v.toFixed(0);
+}
+
+async function load(){
+  const el = document.getElementById("list");
+  try{
+    const res = await fetch(API,{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({type:"metaAndAssetCtxs", dex:"xyz"})
+    });
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const [meta, ctxs] = await res.json();
+    data = meta.universe.map((u,i)=>{
+      const c = ctxs[i] || {};
+      const full = u.name;
+      const sym = full.includes(":") ? full.split(":")[1] : full;
+      const mark = parseFloat(c.markPx), prev = parseFloat(c.prevDayPx);
+      return {
+        full, sym, cat:catOf(sym), delisted:!!u.isDelisted,
+        mark, chg: prev ? (mark-prev)/prev*100 : NaN,
+        fund: parseFloat(c.funding),
+        oi: parseFloat(c.openInterest)*mark,
+        vol: parseFloat(c.dayNtlVlm)
+      };
+    }).filter(x => !x.delisted && isFinite(x.mark));
+    document.getElementById("time").textContent =
+      "更新于 " + new Date().toLocaleTimeString("zh-CN",{hour12:false});
+    render();
+  }catch(e){
+    el.innerHTML = '<div class="state"><b>行情加载失败</b><br>' + String(e.message||e) +
+      '<br>请检查网络后点“刷新”。</div>';
+  }
+}
+
+function renderTabs(){
+  const box = document.getElementById("tabs");
+  box.innerHTML = "";
+  CATS.forEach(c=>{
+    const n = data.filter(x=>x.cat===c.id).length;
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = c.label + (data.length ? " " + n : "");
+    b.setAttribute("aria-pressed", String(c.id===active));
+    b.onclick = ()=>{active=c.id; render();};
+    box.appendChild(b);
+  });
+}
+
+function render(){
+  renderTabs();
+  const el = document.getElementById("list");
+  const rows = data.filter(x=>x.cat===active).sort((a,b)=>(b.vol||0)-(a.vol||0));
+  if(!rows.length){
+    const names = data.slice(0,12).map(x=>x.sym).join("、");
+    el.innerHTML = '<div class="state">这个分类下暂时没有市场。<br>当前可见的有：' +
+      (names || "无") + '</div>';
+    return;
+  }
+  el.innerHTML = rows.map(x=>{
+    const cls = x.chg >= 0 ? "up" : "down";
+    const sign = x.chg >= 0 ? "+" : "";
+    const apr = x.fund*24*365*100;
+    return '<div class="row">' +
+      '<div class="name">'+x.sym+'<small>永续</small></div>' +
+      '<div class="px">'+fmtPrice(x.mark)+'</div>' +
+      '<div class="sub">资金费率 '+(x.fund*100).toFixed(4)+'%/h（年化 '+apr.toFixed(1)+'%）</div>' +
+      '<div class="chg '+cls+'">'+(isFinite(x.chg)? sign+x.chg.toFixed(2)+"%" : "—")+'</div>' +
+      '<div class="sub">持仓量 $'+fmtBig(x.oi)+'　24h 成交 $'+fmtBig(x.vol)+'</div>' +
+      '<div></div>' +
+    '</div>';
+  }).join("");
+}
+
+function start(){
+  load();
+  clearInterval(timer);
+  timer = setInterval(()=>{ if(!document.hidden) load(); }, 30000);
+}
+document.getElementById("refresh").onclick = load;
+document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) load(); });
+start();
+</script>
+</body>
+</html>

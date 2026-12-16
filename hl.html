@@ -3,168 +3,153 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Hyperliquid 黄金·外汇行情</title>
+<title>实时行情 · Hyperliquid</title>
 <style>
-:root{
-  --bg:#edf0f3; --card:#ffffff; --ink:#1a2530; --sub:#6b7885; --line:#dde2e8;
-  --gold:#a8760a; --up:#d6372f; --down:#16915a; --tab:#dfe4ea;
-}
-@media (prefers-color-scheme:dark){
-  :root{--bg:#141a21; --card:#1d252e; --ink:#e8edf2; --sub:#8c99a6; --line:#2a343f;
-        --gold:#e0a93a; --up:#ff6b61; --down:#3dc088; --tab:#26303a;}
-}
+:root{--bg:#0f1618;--card:#162126;--line:#26373d;--ink:#ebe6d8;--sub:#8d9d9f;--gold:#dcab3c;--up:#f0524f;--down:#34b370;--tab:#223238}
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--ink);
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
-body{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
-.wrap{max-width:640px;margin:0 auto;padding:16px 14px 32px}
-h1{font-size:20px;margin:6px 0 2px;font-weight:700}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"PingFang SC","Noto Sans SC",sans-serif}
+body{padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);font-variant-numeric:tabular-nums}
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px 32px}
+.back{color:var(--gold);font-size:14px;text-decoration:none}
+h1{font-size:18px;margin:8px 0 2px;font-weight:600}
 .meta{font-size:12px;color:var(--sub);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.meta button{border:1px solid var(--line);background:var(--card);color:var(--ink);
-  border-radius:8px;padding:4px 10px;font-size:12px}
+.meta button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 10px;font-size:12px}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 10px;padding-bottom:2px}
-.tabs button{flex:none;border:0;background:var(--tab);color:var(--ink);
-  padding:8px 14px;border-radius:999px;font-size:14px}
-.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg);font-weight:600}
-.list{background:var(--card);border-radius:14px;border:1px solid var(--line);overflow:hidden}
-.row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:13px 14px;
-  border-bottom:1px solid var(--line)}
-.row:last-child{border-bottom:0}
-.name{font-weight:650;font-size:16px}
+.tabs button{flex:none;border:0;background:var(--tab);color:var(--ink);padding:8px 14px;border-radius:999px;font-size:14px}
+.tabs button[aria-pressed="true"]{background:var(--gold);color:#1a1405;font-weight:600}
+.list{background:var(--card);border-radius:12px;overflow:hidden}
+.item{border-bottom:1px solid var(--line)}.item:last-child{border:0}
+.row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 14px;cursor:pointer}
+.name{font-weight:600;font-size:16px}
 .name small{color:var(--sub);font-weight:400;font-size:12px;margin-left:6px}
-.px{font-size:17px;font-weight:650;text-align:right;font-variant-numeric:tabular-nums}
-.sub{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
-.chg{font-size:13px;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
-.up{color:var(--up)} .down{color:var(--down)}
-.state{padding:26px 16px;text-align:center;color:var(--sub);font-size:14px;line-height:1.6}
+.px{font-size:17px;font-weight:600;text-align:right}
+.sub{font-size:12px;color:var(--sub)}
+.wide{grid-column:1/-1}
+.chg{font-size:13px;font-weight:600;text-align:right}
+.up{color:var(--up)}.down{color:var(--down)}
+.chart{padding:2px 14px 14px}
+.ivs{display:flex;gap:6px;margin:4px 0 8px}
+.ivb{border:0;background:var(--tab);color:var(--ink);padding:6px 12px;border-radius:999px;font-size:13px}
+.ivb[aria-pressed="true"]{background:var(--gold);color:#1a1405;font-weight:600}
+.chart svg{display:block;width:100%;height:170px;background:var(--bg);border-radius:8px}
+.chart line{stroke-width:1;vector-effect:non-scaling-stroke}
+.hl{font-size:12px;color:var(--sub);margin-top:6px}
+.state{padding:22px 16px;text-align:center;color:var(--sub);font-size:14px;line-height:1.6}
 .state b{color:var(--ink)}
 .note{font-size:12px;color:var(--sub);line-height:1.6;margin-top:14px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--gold);display:inline-block}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>黄金·外汇行情</h1>
+  <a class="back" href="index.html">← 返回金汇盘</a>
+  <h1>实时行情</h1>
   <div class="meta">
-    <span><i class="dot"></i> 数据来自 Hyperliquid 永续合约</span>
+    <span>数据来自 Hyperliquid 永续合约</span>
     <span id="time">加载中…</span>
     <button id="refresh" type="button">刷新</button>
   </div>
-
-  <div class="tabs" id="tabs" role="group" aria-label="分类"></div>
+  <div class="tabs" id="tabs"></div>
   <div class="list" id="list"><div class="state">正在加载行情…</div></div>
-
-  <p class="note">
-    涨红跌绿。价格是链上永续合约的标记价，与现货黄金、外汇报价会有小幅偏差，适合看趋势，不适合当精确报价。
-    资金费率为每小时费率，年化 = 每小时费率 × 24 × 365。
-  </p>
+  <p class="note">点任意一行可展开 K 线图。涨红跌绿。价格是链上永续合约的标记价，与现货报价会有小幅偏差，适合看趋势，不适合当精确报价。年化 = 每小时费率 × 24 × 365。</p>
 </div>
-
 <script>
-const API = "https://api.hyperliquid.xyz/info";
-const CATS = [
-  {id:"metal",  label:"贵金属", re:/^(GOLD|SILVER|PLATINUM|PALLADIUM|COPPER|XAU|XAG|XPT|XPD)/i},
-  {id:"fx",     label:"外汇",   re:/^(EUR|JPY|GBP|AUD|CHF|CAD|NZD|CNH|CNY|DXY|USDJPY|USDCNH|USDCHF)/i},
-  {id:"energy", label:"能源",   re:/^(CL|WTI|OIL|BRENT|NATGAS|NG)$/i},
-  {id:"index",  label:"指数",   re:/^(XYZ100|SP500|US500|US100|US30|NDX|SPX|DJI|NIKKEI|JP225|HK50|DE40)/i},
-  {id:"stock",  label:"股票",   re:/.*/}
+const API="https://api.hyperliquid.xyz/info";
+const CATS=[
+ {id:"metal",label:"贵金属",re:/^(GOLD|SILVER|PLATINUM|PALLADIUM|COPPER|XAU|XAG|XPT|XPD)/i},
+ {id:"fx",label:"外汇",re:/^(EUR|JPY|GBP|AUD|CHF|CAD|NZD|CNH|CNY|DXY|USDJPY|USDCNH|USDCHF)/i},
+ {id:"energy",label:"能源",re:/^(CL|WTI|OIL|BRENT|NATGAS|NG)$/i},
+ {id:"index",label:"指数",re:/^(XYZ100|SP500|US500|US100|US30|NDX|SPX|DJI|NIKKEI|JP225|HK50|DE40)/i},
+ {id:"crypto",label:"比特币",re:null},
+ {id:"stock",label:"股票",re:/.*/}
 ];
-let active = "metal", data = [], timer = null;
+const MS={"15m":9e5,"1h":36e5,"4h":144e5,"1d":864e5};
+const IVN={"15m":"15分","1h":"1小时","4h":"4小时","1d":"日线"};
+let tab="metal",data=[],open=null,iv="1h",cache={};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const post=b=>fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()});
+const catOf=s=>CATS.find(c=>c.re&&c.re.test(s)).id;
+function fmtPrice(v){if(!isFinite(v))return"—";const d=v>=1000?2:v>=10?3:v>=1?4:5;return v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})}
+function fmtBig(v){if(!isFinite(v))return"—";if(v>=1e9)return(v/1e9).toFixed(2)+"B";if(v>=1e6)return(v/1e6).toFixed(2)+"M";if(v>=1e3)return(v/1e3).toFixed(1)+"K";return v.toFixed(0)}
 
-function catOf(sym){ return CATS.find(c => c.re.test(sym)).id; }
-
-function fmtPrice(v){
-  if(!isFinite(v)) return "—";
-  const d = v >= 1000 ? 2 : v >= 10 ? 3 : v >= 1 ? 4 : 5;
-  return v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
-}
-function fmtBig(v){
-  if(!isFinite(v)) return "—";
-  if(v >= 1e9) return (v/1e9).toFixed(2)+"B";
-  if(v >= 1e6) return (v/1e6).toFixed(2)+"M";
-  if(v >= 1e3) return (v/1e3).toFixed(1)+"K";
-  return v.toFixed(0);
+function parse(res,main){
+  const meta=res[0],ctx=res[1];
+  return meta.universe.map((u,i)=>{
+    const c=ctx[i]||{},full=u.name,sym=full.includes(":")?full.split(":")[1]:full,mark=+c.markPx,prev=+c.prevDayPx;
+    return{full,sym,cat:main?"crypto":catOf(sym),del:!!u.isDelisted,mark,chg:prev?(mark-prev)/prev*100:NaN,fund:+c.funding,oi:+c.openInterest*mark,vol:+c.dayNtlVlm};
+  }).filter(x=>!x.del&&isFinite(x.mark));
 }
 
 async function load(){
-  const el = document.getElementById("list");
   try{
-    const res = await fetch(API,{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({type:"metaAndAssetCtxs", dex:"xyz"})
-    });
-    if(!res.ok) throw new Error("HTTP "+res.status);
-    const [meta, ctxs] = await res.json();
-    data = meta.universe.map((u,i)=>{
-      const c = ctxs[i] || {};
-      const full = u.name;
-      const sym = full.includes(":") ? full.split(":")[1] : full;
-      const mark = parseFloat(c.markPx), prev = parseFloat(c.prevDayPx);
-      return {
-        full, sym, cat:catOf(sym), delisted:!!u.isDelisted,
-        mark, chg: prev ? (mark-prev)/prev*100 : NaN,
-        fund: parseFloat(c.funding),
-        oi: parseFloat(c.openInterest)*mark,
-        vol: parseFloat(c.dayNtlVlm)
-      };
-    }).filter(x => !x.delisted && isFinite(x.mark));
-    document.getElementById("time").textContent =
-      "更新于 " + new Date().toLocaleTimeString("zh-CN",{hour12:false});
+    const r=await Promise.all([post({type:"metaAndAssetCtxs"}).catch(()=>null),post({type:"metaAndAssetCtxs",dex:"xyz"}).catch(()=>null)]);
+    if(!r[0]&&!r[1])throw new Error("无法连接 Hyperliquid");
+    const a=r[0]?parse(r[0],true).sort((p,q)=>q.vol-p.vol).slice(0,15):[];
+    data=a.concat(r[1]?parse(r[1],false):[]);
+    $("#time").textContent="更新于 "+new Date().toLocaleTimeString("zh-CN",{hour12:false});
     render();
-  }catch(e){
-    el.innerHTML = '<div class="state"><b>行情加载失败</b><br>' + String(e.message||e) +
-      '<br>请检查网络后点“刷新”。</div>';
-  }
+  }catch(e){$("#list").innerHTML='<div class="state"><b>行情加载失败</b><br>'+esc(e.message||e)+'<br>请点“刷新”重试。</div>'}
 }
 
-function renderTabs(){
-  const box = document.getElementById("tabs");
-  box.innerHTML = "";
-  CATS.forEach(c=>{
-    const n = data.filter(x=>x.cat===c.id).length;
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = c.label + (data.length ? " " + n : "");
-    b.setAttribute("aria-pressed", String(c.id===active));
-    b.onclick = ()=>{active=c.id; render();};
-    box.appendChild(b);
-  });
+async function loadCandles(coin){
+  const key=coin+iv;
+  try{
+    const r=await post({type:"candleSnapshot",req:{coin:coin,interval:iv,startTime:Date.now()-MS[iv]*80,endTime:Date.now()}});
+    cache[key]=r.map(k=>({o:+k.o,h:+k.h,l:+k.l,c:+k.c})).slice(-70);
+  }catch(e){if(!cache[key])cache[key]="err"}
+  drawChart();
+}
+
+function drawChart(){
+  const box=document.getElementById("chart");if(!box||!open)return;
+  const c=cache[open+iv];
+  const btns=Object.keys(MS).map(k=>'<button type="button" class="ivb" data-iv="'+k+'" aria-pressed="'+(k===iv)+'">'+IVN[k]+'</button>').join("");
+  let body;
+  if(c==="err")body='<div class="state">K 线加载失败，稍后再试。</div>';
+  else if(!c||c.length<2)body='<div class="state">K 线加载中…</div>';
+  else{
+    const W=340,H=170,n=c.length,hi=Math.max.apply(null,c.map(k=>k.h)),lo=Math.min.apply(null,c.map(k=>k.l)),rg=(hi-lo)||1;
+    const y=v=>4+(hi-v)/rg*(H-8),step=W/n,bw=Math.max(1.5,step*.6);
+    const s=c.map((k,i)=>{
+      const x=i*step+step/2,col=k.c>=k.o?"var(--up)":"var(--down)",top=Math.min(y(k.o),y(k.c)),h=Math.max(1,Math.abs(y(k.o)-y(k.c)));
+      return'<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+y(k.h).toFixed(1)+'" y2="'+y(k.l).toFixed(1)+'" style="stroke:'+col+'"/><rect x="'+(x-bw/2).toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" style="fill:'+col+'"/>';
+    }).join("");
+    body='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+s+'</svg><div class="hl">最高 '+fmtPrice(hi)+'　最低 '+fmtPrice(lo)+'　共 '+n+' 根</div>';
+  }
+  box.innerHTML='<div class="ivs">'+btns+'</div>'+body;
 }
 
 function render(){
-  renderTabs();
-  const el = document.getElementById("list");
-  const rows = data.filter(x=>x.cat===active).sort((a,b)=>(b.vol||0)-(a.vol||0));
-  if(!rows.length){
-    const names = data.slice(0,12).map(x=>x.sym).join("、");
-    el.innerHTML = '<div class="state">这个分类下暂时没有市场。<br>当前可见的有：' +
-      (names || "无") + '</div>';
-    return;
-  }
-  el.innerHTML = rows.map(x=>{
-    const cls = x.chg >= 0 ? "up" : "down";
-    const sign = x.chg >= 0 ? "+" : "";
-    const apr = x.fund*24*365*100;
-    return '<div class="row">' +
-      '<div class="name">'+x.sym+'<small>永续</small></div>' +
-      '<div class="px">'+fmtPrice(x.mark)+'</div>' +
-      '<div class="sub">资金费率 '+(x.fund*100).toFixed(4)+'%/h（年化 '+apr.toFixed(1)+'%）</div>' +
-      '<div class="chg '+cls+'">'+(isFinite(x.chg)? sign+x.chg.toFixed(2)+"%" : "—")+'</div>' +
-      '<div class="sub">持仓量 $'+fmtBig(x.oi)+'　24h 成交 $'+fmtBig(x.vol)+'</div>' +
-      '<div></div>' +
-    '</div>';
+  const tb=$("#tabs");tb.innerHTML="";
+  CATS.forEach(c=>{
+    const n=data.filter(x=>x.cat===c.id).length,b=document.createElement("button");
+    b.type="button";b.textContent=c.label+" "+n;b.setAttribute("aria-pressed",String(c.id===tab));
+    b.onclick=()=>{tab=c.id;render()};tb.appendChild(b);
+  });
+  const el=$("#list"),rows=data.filter(x=>x.cat===tab).sort((a,b)=>(b.vol||0)-(a.vol||0));
+  if(!rows.length){el.innerHTML='<div class="state">这个分类下暂时没有市场。</div>';return}
+  el.innerHTML=rows.map(x=>{
+    const cls=x.chg>=0?"up":"down",sign=x.chg>=0?"+":"",apr=x.fund*24*365*100;
+    return'<div class="item"><div class="row" data-k="'+esc(x.full)+'">'
+      +'<div class="name">'+esc(x.sym)+'<small>永续</small></div><div class="px">'+fmtPrice(x.mark)+'</div>'
+      +'<div class="sub">费率 '+(x.fund*100).toFixed(4)+'%/h　年化 '+apr.toFixed(1)+'%</div>'
+      +'<div class="chg '+cls+'">'+(isFinite(x.chg)?sign+x.chg.toFixed(2)+"%":"—")+'</div>'
+      +'<div class="sub wide">持仓 $'+fmtBig(x.oi)+'　24h 成交 $'+fmtBig(x.vol)+'</div></div>'
+      +(open===x.full?'<div class="chart" id="chart"></div>':'')+'</div>';
   }).join("");
+  if(open&&document.getElementById("chart")){drawChart();loadCandles(open)}
 }
 
-function start(){
-  load();
-  clearInterval(timer);
-  timer = setInterval(()=>{ if(!document.hidden) load(); }, 30000);
-}
-document.getElementById("refresh").onclick = load;
-document.addEventListener("visibilitychange", ()=>{ if(!document.hidden) load(); });
-start();
+$("#list").addEventListener("click",e=>{
+  const b=e.target.closest(".ivb");
+  if(b){iv=b.dataset.iv;drawChart();loadCandles(open);return}
+  const r=e.target.closest(".row");if(!r)return;
+  const k=r.dataset.k;open=(open===k)?null:k;render();
+});
+$("#refresh").onclick=load;
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});
+load();
+setInterval(()=>{if(!document.hidden)load()},30000);
 </script>
 </body>
 </html>

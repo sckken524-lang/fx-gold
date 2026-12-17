@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>实时行情 · Hyperliquid</title>
+<title>实时行情</title>
 <style>
 :root{--bg:#0f1618;--card:#162126;--line:#26373d;--ink:#ebe6d8;--sub:#8d9d9f;--gold:#dcab3c;--up:#f0524f;--down:#34b370;--tab:#223238}
 *{box-sizing:border-box}
@@ -43,67 +43,107 @@ h1{font-size:18px;margin:8px 0 2px;font-weight:600}
 <div class="wrap">
   <a class="back" href="index.html">← 返回金汇盘</a>
   <h1>实时行情</h1>
-  <div class="meta">
-    <span>数据来自 Hyperliquid 永续合约</span>
-    <span id="time">加载中…</span>
-    <button id="refresh" type="button">刷新</button>
-  </div>
+  <div class="meta"><span id="time">加载中…</span><button id="refresh" type="button">刷新</button></div>
   <div class="tabs" id="tabs"></div>
   <div class="list" id="list"><div class="state">正在加载行情…</div></div>
-  <p class="note">点任意一行可展开 K 线图。涨红跌绿。价格是链上永续合约的标记价，与现货报价会有小幅偏差，适合看趋势，不适合当精确报价。年化 = 每小时费率 × 24 × 365。</p>
+  <p class="note" id="note"></p>
 </div>
 <script>
-const API="https://api.hyperliquid.xyz/info";
-const CATS=[
- {id:"metal",label:"贵金属",re:/^(GOLD|SILVER|PLATINUM|PALLADIUM|COPPER|XAU|XAG|XPT|XPD)/i},
- {id:"fx",label:"外汇",re:/^(EUR|JPY|GBP|AUD|CHF|CAD|NZD|CNH|CNY|DXY|USDJPY|USDCNH|USDCHF)/i},
- {id:"energy",label:"能源",re:/^(CL|WTI|OIL|BRENT|NATGAS|NG)$/i},
- {id:"index",label:"指数",re:/^(XYZ100|SP500|US500|US100|US30|NDX|SPX|DJI|NIKKEI|JP225|HK50|DE40)/i},
- {id:"crypto",label:"比特币",re:null},
- {id:"stock",label:"股票",re:/.*/}
-];
+const HL="https://api.hyperliquid.xyz/info";
+const CATS=[["metal","贵金属"],["fx","外汇"],["energy","能源"],["index","指数"],["crypto","比特币"],["stock","股票"],["my","马股"]];
+const RE={
+ metal:/^(GOLD|SILVER|PLATINUM|PALLADIUM|COPPER|XAU|XAG|XPT|XPD)/i,
+ fxhl:/^(EUR|JPY|GBP|AUD|CHF|CAD|NZD|CNH|CNY|DXY|USDJPY|USDCNH|USDCHF)/i,
+ energy:/^(CL|WTI|OIL|BRENT|NATGAS|NG)$/i,
+ index:/^(XYZ100|SP500|US500|US100|US30|NDX|SPX|DJI|NIKKEI|JP225|HK50|DE40)/i
+};
+const FXL=[["100.UDI","美元指数"],["119.EURUSD","欧元/美元"],["119.GBPUSD","英镑/美元"],["119.USDJPY","美元/日元"],["119.AUDUSD","澳元/美元"],["119.NZDUSD","纽元/美元"],["119.USDCAD","美元/加元"],["119.USDCHF","美元/瑞郎"],["133.USDCNH","美元/离岸人民币"],["119.USDMYR","美元/马来西亚林吉特"],["119.USDSGD","美元/新加坡元"],["119.USDHKD","美元/港元"],["119.EURJPY","欧元/日元"],["119.GBPJPY","英镑/日元"],["119.EURGBP","欧元/英镑"],["119.AUDJPY","澳元/日元"],["119.EURCHF","欧元/瑞郎"]];
 const MS={"15m":9e5,"1h":36e5,"4h":144e5,"1d":864e5};
+const IVS={hl:["15m","1h","4h","1d"],em:["15m","1h","1d"],my:["15m","1d"]};
+const KLT={"15m":15,"1h":60,"1d":101};
 const IVN={"15m":"15分","1h":"1小时","4h":"4小时","1d":"日线"};
-let tab="metal",data=[],open=null,iv="1h",cache={};
+const NOTE={
+ d:"点任意一行展开 K 线。涨红跌绿。数据来自 Hyperliquid 永续合约的标记价，与现货报价会有小幅偏差，仅作趋势参考。年化 = 每小时费率 × 24 × 365。",
+ fx:"外汇和美元指数来自东方财富，可能有数分钟延迟。点任意一行展开 K 线。涨红跌绿。部分货币对若没有数据会自动不显示。",
+ my:"马股来自 Yahoo Finance，约延迟 15 分钟，交易日每 15 分钟更新一次，价格单位为林吉特（RM）。点任意一行展开 K 线（15 分为当日走势）。"
+};
+let tab="metal",data=[],ITEMS={},open=null,iv="15m",cache={},seq=0;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const post=b=>fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()});
-const catOf=s=>CATS.find(c=>c.re&&c.re.test(s)).id;
+const post=b=>fetch(HL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()});
+const jp=(url,q)=>new Promise((ok,no)=>{
+  const f="__h"+(++seq),s=document.createElement("script");let tm;
+  const end=()=>{clearTimeout(tm);try{delete window[f]}catch(e){window[f]=null}s.remove()};
+  tm=setTimeout(()=>{end();no("timeout")},12000);
+  window[f]=d=>{end();ok(d)};
+  s.onerror=()=>{end();no("net")};
+  s.src=url+"?"+q+"&cb="+f;document.head.appendChild(s);
+});
+const catOf=s=>{for(const k in RE){if(RE[k].test(s))return k}return"stock"};
 function fmtPrice(v){if(!isFinite(v))return"—";const d=v>=1000?2:v>=10?3:v>=1?4:5;return v.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d})}
 function fmtBig(v){if(!isFinite(v))return"—";if(v>=1e9)return(v/1e9).toFixed(2)+"B";if(v>=1e6)return(v/1e6).toFixed(2)+"M";if(v>=1e3)return(v/1e3).toFixed(1)+"K";return v.toFixed(0)}
+function fp(x){return x.dec!=null?x.mark.toLocaleString("en-US",{minimumFractionDigits:x.dec,maximumFractionDigits:x.dec}):fmtPrice(x.mark)}
+const n2=(v,d)=>(v==null||!isFinite(+v))?"—":(+v).toFixed(d);
 
-function parse(res,main){
+function parseHL(res,main){
   const meta=res[0],ctx=res[1];
   return meta.universe.map((u,i)=>{
-    const c=ctx[i]||{},full=u.name,sym=full.includes(":")?full.split(":")[1]:full,mark=+c.markPx,prev=+c.prevDayPx;
-    return{full,sym,cat:main?"crypto":catOf(sym),del:!!u.isDelisted,mark,chg:prev?(mark-prev)/prev*100:NaN,fund:+c.funding,oi:+c.openInterest*mark,vol:+c.dayNtlVlm};
-  }).filter(x=>!x.del&&isFinite(x.mark));
+    const c=ctx[i]||{},full=u.name,sym=full.includes(":")?full.split(":")[1]:full,mark=+c.markPx,prev=+c.prevDayPx,fund=+c.funding,vol=+c.dayNtlVlm,oi=+c.openInterest*mark;
+    return{key:"hl:"+full,src:"hl",coin:full,cat:main?"crypto":catOf(sym),del:!!u.isDelisted,sym:sym,tag:"永续",mark:mark,chg:prev?(mark-prev)/prev*100:NaN,vol:vol,o:-vol,
+      l1:"费率 "+(fund*100).toFixed(4)+"%/h　年化 "+(fund*24*365*100).toFixed(1)+"%",
+      l2:"持仓 $"+fmtBig(oi)+"　24h 成交 $"+fmtBig(vol)};
+  }).filter(x=>!x.del&&x.cat!=="fxhl"&&isFinite(x.mark));
+}
+async function loadHL(){
+  const r=await Promise.all([post({type:"metaAndAssetCtxs"}).catch(()=>null),post({type:"metaAndAssetCtxs",dex:"xyz"}).catch(()=>null)]);
+  const a=r[0]?parseHL(r[0],true).sort((p,q)=>q.vol-p.vol).slice(0,15):[];
+  return a.concat(r[1]?parseHL(r[1],false):[]);
+}
+async function loadFX(){
+  const ids=FXL.map(x=>x[0]).concat(["119.USDCNH"]).join(",");
+  const r=await jp("https://push2.eastmoney.com/api/qt/ulist.np/get","fltt=2&invt=2&fields=f2,f3,f4,f12,f13,f14,f15,f16,f17,f18&secids="+ids);
+  const d=r&&r.data&&r.data.diff;if(!d)return[];
+  const list=Array.isArray(d)?d:Object.keys(d).map(k=>d[k]);
+  const out=[];
+  FXL.forEach((p,i)=>{
+    const code=p[0].split(".")[1],q=list.find(x=>x.f12===code&&typeof x.f2==="number");
+    if(!q)return;
+    out.push({key:"em:"+code,src:"em",secid:q.f13+"."+code,cat:"fx",sym:p[1],tag:"",mark:q.f2,chg:q.f3,o:i,dec:q.f2>=50?3:q.f2>=5?4:5,
+      l1:"今开 "+n2(q.f17,q.f2>=50?3:q.f2>=5?4:5)+"　昨收 "+n2(q.f18,q.f2>=50?3:q.f2>=5?4:5),
+      l2:"最高 "+n2(q.f15,q.f2>=50?3:q.f2>=5?4:5)+"　最低 "+n2(q.f16,q.f2>=50?3:q.f2>=5?4:5)});
+  });
+  return out;
+}
+async function loadMY(){
+  const r=await fetch("my.json?t="+Date.now());
+  if(!r.ok)throw new Error("no my.json");
+  const j=await r.json(),D=a=>(a||[]).map(k=>({o:k[0],h:k[1],l:k[2],c:k[3]}));
+  return j.items.filter(x=>x.p!=null).map((x,i)=>{
+    const d=D(x.d),hi=d.length?Math.max.apply(null,d.map(k=>k.h)):NaN,lo=d.length?Math.min.apply(null,d.map(k=>k.l)):NaN;
+    return{key:"my:"+x.c,src:"my",cat:"my",sym:x.n,tag:x.c.replace(".KL","").replace("^",""),mark:x.p,dec:3,o:i,
+      chg:x.pc?(x.p-x.pc)/x.pc*100:NaN,l1:"昨收 "+n2(x.pc,3),l2:"当日最高 "+n2(hi,3)+"　最低 "+n2(lo,3),d:d,w:D(x.w)};
+  });
 }
 
-async function load(){
-  try{
-    const r=await Promise.all([post({type:"metaAndAssetCtxs"}).catch(()=>null),post({type:"metaAndAssetCtxs",dex:"xyz"}).catch(()=>null)]);
-    if(!r[0]&&!r[1])throw new Error("无法连接 Hyperliquid");
-    const a=r[0]?parse(r[0],true).sort((p,q)=>q.vol-p.vol).slice(0,15):[];
-    data=a.concat(r[1]?parse(r[1],false):[]);
-    $("#time").textContent="更新于 "+new Date().toLocaleTimeString("zh-CN",{hour12:false});
-    render();
-  }catch(e){$("#list").innerHTML='<div class="state"><b>行情加载失败</b><br>'+esc(e.message||e)+'<br>请点“刷新”重试。</div>'}
+async function getC(it,k){
+  if(it.src==="my")return k==="1d"?it.w:it.d;
+  if(it.src==="hl"){
+    const r=await post({type:"candleSnapshot",req:{coin:it.coin,interval:k,startTime:Date.now()-MS[k]*80,endTime:Date.now()}});
+    return r.map(x=>({o:+x.o,h:+x.h,l:+x.l,c:+x.c}));
+  }
+  const r=await jp("https://push2his.eastmoney.com/api/qt/stock/kline/get","secid="+it.secid+"&fields1=f1,f2,f3&fields2=f51,f52,f53,f54,f55&klt="+KLT[k]+"&fqt=0&lmt=70&end=20500101");
+  return r.data.klines.map(s=>{const a=s.split(",");return{o:+a[1],c:+a[2],h:+a[3],l:+a[4]}});
 }
-
-async function loadCandles(coin){
-  const key=coin+iv;
-  try{
-    const r=await post({type:"candleSnapshot",req:{coin:coin,interval:iv,startTime:Date.now()-MS[iv]*80,endTime:Date.now()}});
-    cache[key]=r.map(k=>({o:+k.o,h:+k.h,l:+k.l,c:+k.c})).slice(-70);
-  }catch(e){if(!cache[key])cache[key]="err"}
+async function loadC(){
+  const it=ITEMS[open];if(!it)return;
+  const key=open+iv;
+  try{cache[key]=(await getC(it,iv)).slice(-70)}catch(e){if(!cache[key])cache[key]="err"}
   drawChart();
 }
-
 function drawChart(){
-  const box=document.getElementById("chart");if(!box||!open)return;
+  const box=document.getElementById("chart"),it=ITEMS[open];if(!box||!it)return;
   const c=cache[open+iv];
-  const btns=Object.keys(MS).map(k=>'<button type="button" class="ivb" data-iv="'+k+'" aria-pressed="'+(k===iv)+'">'+IVN[k]+'</button>').join("");
+  const btns=IVS[it.src].map(k=>'<button type="button" class="ivb" data-iv="'+k+'" aria-pressed="'+(k===iv)+'">'+((it.src==="my"&&k==="15m")?"当日15分":IVN[k])+'</button>').join("");
   let body;
   if(c==="err")body='<div class="state">K 线加载失败，稍后再试。</div>';
   else if(!c||c.length<2)body='<div class="state">K 线加载中…</div>';
@@ -114,7 +154,8 @@ function drawChart(){
       const x=i*step+step/2,col=k.c>=k.o?"var(--up)":"var(--down)",top=Math.min(y(k.o),y(k.c)),h=Math.max(1,Math.abs(y(k.o)-y(k.c)));
       return'<line x1="'+x.toFixed(1)+'" x2="'+x.toFixed(1)+'" y1="'+y(k.h).toFixed(1)+'" y2="'+y(k.l).toFixed(1)+'" style="stroke:'+col+'"/><rect x="'+(x-bw/2).toFixed(1)+'" y="'+top.toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+h.toFixed(1)+'" style="fill:'+col+'"/>';
     }).join("");
-    body='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+s+'</svg><div class="hl">最高 '+fmtPrice(hi)+'　最低 '+fmtPrice(lo)+'　共 '+n+' 根</div>';
+    const f=v=>it.dec!=null?v.toFixed(it.dec):fmtPrice(v);
+    body='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none">'+s+'</svg><div class="hl">最高 '+f(hi)+'　最低 '+f(lo)+'　共 '+n+' 根</div>';
   }
   box.innerHTML='<div class="ivs">'+btns+'</div>'+body;
 }
@@ -122,29 +163,41 @@ function drawChart(){
 function render(){
   const tb=$("#tabs");tb.innerHTML="";
   CATS.forEach(c=>{
-    const n=data.filter(x=>x.cat===c.id).length,b=document.createElement("button");
-    b.type="button";b.textContent=c.label+" "+n;b.setAttribute("aria-pressed",String(c.id===tab));
-    b.onclick=()=>{tab=c.id;render()};tb.appendChild(b);
+    const n=data.filter(x=>x.cat===c[0]).length,b=document.createElement("button");
+    b.type="button";b.textContent=c[1]+" "+n;b.setAttribute("aria-pressed",String(c[0]===tab));
+    b.onclick=()=>{tab=c[0];open=null;render()};tb.appendChild(b);
   });
-  const el=$("#list"),rows=data.filter(x=>x.cat===tab).sort((a,b)=>(b.vol||0)-(a.vol||0));
-  if(!rows.length){el.innerHTML='<div class="state">这个分类下暂时没有市场。</div>';return}
+  $("#note").textContent=NOTE[tab]||NOTE.d;
+  const el=$("#list"),rows=data.filter(x=>x.cat===tab).sort((a,b)=>a.o-b.o);
+  if(!rows.length){
+    el.innerHTML='<div class="state">'+(tab==="my"?"马股数据还没有生成。请到仓库的 Actions 页面，手动运行一次 update-my-stocks。":"这个分类下暂时没有数据。")+"</div>";
+    return;
+  }
   el.innerHTML=rows.map(x=>{
-    const cls=x.chg>=0?"up":"down",sign=x.chg>=0?"+":"",apr=x.fund*24*365*100;
-    return'<div class="item"><div class="row" data-k="'+esc(x.full)+'">'
-      +'<div class="name">'+esc(x.sym)+'<small>永续</small></div><div class="px">'+fmtPrice(x.mark)+'</div>'
-      +'<div class="sub">费率 '+(x.fund*100).toFixed(4)+'%/h　年化 '+apr.toFixed(1)+'%</div>'
-      +'<div class="chg '+cls+'">'+(isFinite(x.chg)?sign+x.chg.toFixed(2)+"%":"—")+'</div>'
-      +'<div class="sub wide">持仓 $'+fmtBig(x.oi)+'　24h 成交 $'+fmtBig(x.vol)+'</div></div>'
-      +(open===x.full?'<div class="chart" id="chart"></div>':'')+'</div>';
+    const cls=x.chg>=0?"up":"down",sg=x.chg>=0?"+":"";
+    return'<div class="item"><div class="row" data-k="'+esc(x.key)+'"><div class="name">'+esc(x.sym)+(x.tag?"<small>"+esc(x.tag)+"</small>":"")+'</div><div class="px">'+fp(x)+'</div>'
+      +'<div class="sub">'+x.l1+'</div><div class="chg '+cls+'">'+(isFinite(x.chg)?sg+x.chg.toFixed(2)+"%":"—")+'</div>'
+      +'<div class="sub wide">'+x.l2+'</div></div>'+(open===x.key?'<div class="chart" id="chart"></div>':"")+'</div>';
   }).join("");
-  if(open&&document.getElementById("chart")){drawChart();loadCandles(open)}
+  if(open&&document.getElementById("chart")){drawChart();loadC()}
+}
+
+async function load(){
+  const R=await Promise.all([loadHL().catch(()=>[]),loadFX().catch(()=>[]),loadMY().catch(()=>[])]);
+  data=R[0].concat(R[1],R[2]);
+  ITEMS={};data.forEach(x=>{ITEMS[x.key]=x});
+  if(!data.length){$("#list").innerHTML='<div class="state"><b>行情加载失败</b><br>请检查网络后点“刷新”。</div>';return}
+  $("#time").textContent="更新于 "+new Date().toLocaleTimeString("zh-CN",{hour12:false});
+  render();
 }
 
 $("#list").addEventListener("click",e=>{
   const b=e.target.closest(".ivb");
-  if(b){iv=b.dataset.iv;drawChart();loadCandles(open);return}
+  if(b){iv=b.dataset.iv;drawChart();loadC();return}
   const r=e.target.closest(".row");if(!r)return;
-  const k=r.dataset.k;open=(open===k)?null:k;render();
+  const k=r.dataset.k;open=(open===k)?null:k;
+  if(open){const it=ITEMS[open];if(it&&IVS[it.src].indexOf(iv)<0)iv="15m"}
+  render();
 });
 $("#refresh").onclick=load;
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)load()});

@@ -1,0 +1,63 @@
+name: update-my-stocks
+on:
+  schedule:
+    - cron: "*/15 0-9 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  my:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch Bursa
+        run: |
+          python3 - <<'PY'
+          import json, time, urllib.request, urllib.parse, datetime as dt
+          S=[("^KLSE","KLCI 综合指数"),("1155.KL","Maybank 马银行"),("1295.KL","Public Bank 大众银行"),
+             ("1023.KL","CIMB 联昌"),("5347.KL","Tenaga 国家能源"),("5183.KL","Petronas Chemicals"),
+             ("5225.KL","IHH Healthcare"),("8869.KL","Press Metal"),("6888.KL","Axiata"),("6012.KL","Maxis"),
+             ("3182.KL","Genting 云顶"),("4715.KL","Genting Malaysia"),("7113.KL","Top Glove 顶级手套"),
+             ("5168.KL","Hartalega"),("6033.KL","Petronas Gas"),("3816.KL","MISC"),("2445.KL","KLK"),
+             ("1961.KL","IOI Corp"),("4707.KL","Nestle Malaysia"),("7277.KL","Dialog"),("5398.KL","Gamuda"),
+             ("5211.KL","Sunway"),("4863.KL","Telekom Malaysia"),("1066.KL","RHB"),("5819.KL","Hong Leong Bank"),
+             ("1015.KL","AmBank"),("7084.KL","QL Resources"),("0166.KL","Inari"),("5296.KL","Mr DIY"),
+             ("5681.KL","Petronas Dagangan"),("4197.KL","Sime Darby"),("5285.KL","SD Guthrie")]
+          def get(sym,rng,iv):
+              for host in ("query1","query2"):
+                  try:
+                      u="https://%s.finance.yahoo.com/v8/finance/chart/%s?range=%s&interval=%s"%(host,urllib.parse.quote(sym,safe=""),rng,iv)
+                      req=urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"})
+                      return json.loads(urllib.request.urlopen(req,timeout=20).read())["chart"]["result"][0]
+                  except Exception as e:
+                      print("fail",sym,host,e)
+                      time.sleep(1)
+              return None
+          def candles(r):
+              q=r["indicators"]["quote"][0]
+              out=[]
+              for o,h,l,c in zip(q["open"],q["high"],q["low"],q["close"]):
+                  if None not in (o,h,l,c):
+                      out.append([round(o,4),round(h,4),round(l,4),round(c,4)])
+              return out
+          items=[]
+          for sym,name in S:
+              a=get(sym,"1d","15m")
+              if not a:
+                  continue
+              b=get(sym,"3mo","1d")
+              m=a["meta"]
+              items.append({"c":sym,"n":name,"p":m.get("regularMarketPrice"),"pc":m.get("chartPreviousClose"),
+                            "d":candles(a),"w":candles(b)[-60:] if b else []})
+              time.sleep(0.4)
+          print("got",len(items))
+          if items:
+              json.dump({"updated":dt.datetime.now(dt.timezone.utc).isoformat(),"items":items},
+                        open("my.json","w",encoding="utf-8"),ensure_ascii=False,separators=(",",":"))
+          PY
+      - name: Commit
+        run: |
+          git config user.name "news-bot"
+          git config user.email "news-bot@users.noreply.github.com"
+          git add my.json || true
+          git diff --cached --quiet || (git commit -m "update my stocks" && git pull --rebase && git push)

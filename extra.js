@@ -55,3 +55,5 @@ function apply(){
   }).catch(function(){})}
 setTimeout(apply,2500);setTimeout(apply,6000);
 })();
+
+;(function(){var h=document.querySelector('header');if(h)h.insertAdjacentHTML('beforeend','<a href="hl.html" style="color:#dcab3c;font-size:13px;text-decoration:none">实时行情 →</a>')})();

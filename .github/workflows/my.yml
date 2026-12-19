@@ -1,7 +1,7 @@
 name: update-my-stocks
 on:
   schedule:
-    - cron: "*/15 0-9 * * 1-5"
+    - cron: "*/15 0-9,13-21 * * 1-5"
   workflow_dispatch:
 permissions:
   contents: write
@@ -14,7 +14,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, time, urllib.request, urllib.parse, datetime as dt
-          S=[("^KLSE","KLCI 综合指数"),("1155.KL","Maybank 马银行"),("1295.KL","Public Bank 大众银行"),
+          S=[("^KLSE","KLCI 综合指数"),("^VIX","VIX 恐慌指数"),("1155.KL","Maybank 马银行"),("1295.KL","Public Bank 大众银行"),
              ("1023.KL","CIMB 联昌"),("5347.KL","Tenaga 国家能源"),("5183.KL","Petronas Chemicals"),
              ("5225.KL","IHH Healthcare"),("8869.KL","Press Metal"),("6888.KL","Axiata"),("6012.KL","Maxis"),
              ("3182.KL","Genting 云顶"),("4715.KL","Genting Malaysia"),("7113.KL","Top Glove 顶级手套"),

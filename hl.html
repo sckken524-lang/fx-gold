@@ -16,9 +16,15 @@ h1{font-size:18px;margin:8px 0 2px;font-weight:600}
 .meta button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 10px;font-size:12px}
 .fear{display:flex;gap:8px;margin-top:12px}
 .fc{flex:1;min-width:0;background:var(--card);border-radius:12px;padding:10px 12px}
-.fc small{display:block;color:var(--sub);font-size:12px}
-.fc b{font-size:20px;font-weight:600}
-.fc span{font-size:12px;color:var(--gold);margin-left:6px}
+.fc small{color:var(--sub);font-size:12px}
+.fc b{display:block;font-size:24px;font-weight:600;line-height:1.3}
+.fc .top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.fc .lv{font-size:12px;font-weight:600;color:var(--gold);white-space:nowrap}
+.fc svg{display:block;width:100%;height:28px;margin-top:2px}
+.gauge{position:relative;height:6px;border-radius:3px;margin:10px 0 4px;background:linear-gradient(90deg,var(--down),#e6a23c 50%,var(--up))}
+.gauge.v{background:linear-gradient(90deg,var(--up),#e6a23c 50%,var(--down))}
+.gauge i{position:absolute;top:-3px;width:3px;height:12px;border-radius:2px;background:var(--ink);transform:translateX(-50%)}
+.gl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--sub)}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:14px 0 10px;padding-bottom:2px}
 .tabs button{flex:none;border:0;background:var(--tab);color:var(--ink);padding:8px 14px;border-radius:999px;font-size:14px}
 .tabs button[aria-pressed="true"]{background:var(--gold);color:#1a1405;font-weight:600}
@@ -80,7 +86,7 @@ const NOTE={
  my:"马股来自 Yahoo Finance，约延迟 15 分钟，交易日每 15 分钟更新一次，价格单位为林吉特（RM）。点任意一行展开 K 线（15 分为当日走势）。红跌绿涨。",
  news:"新闻每 30 分钟更新，标题由机器自动翻译，仅供参考。点击可打开原文。"
 };
-let tab="metal",data=[],NEWS=[],nf="all",ITEMS={},open=null,iv="15m",cache={},seq=0;
+let VIXI=null,tab="metal",data=[],NEWS=[],nf="all",ITEMS={},open=null,iv="15m",cache={},seq=0;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const post=b=>fetch(HL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error("HTTP "+r.status);return r.json()});
@@ -133,7 +139,8 @@ async function loadMY(){
   const r=await fetch("my.json?t="+Date.now());
   if(!r.ok)throw new Error("no my.json");
   const j=await r.json(),D=a=>(a||[]).map(k=>({o:k[0],h:k[1],l:k[2],c:k[3]}));
-  return j.items.filter(x=>x.p!=null).map((x,i)=>{
+  VIXI=j.items.find(x=>x.c==="^VIX")||null;
+  return j.items.filter(x=>x.p!=null&&x.c!=="^VIX").map((x,i)=>{
     const d=D(x.d),hi=d.length?Math.max.apply(null,d.map(k=>k.h)):NaN,lo=d.length?Math.min.apply(null,d.map(k=>k.l)):NaN;
     return{key:"my:"+x.c,src:"my",cat:"my",sym:x.n,tag:x.c.replace(".KL","").replace("^",""),mark:x.p,dec:3,o:i,
       chg:x.pc?(x.p-x.pc)/x.pc*100:NaN,l1:"昨收 "+n2(x.pc,3),l2:"当日最高 "+n2(hi,3)+"　最低 "+n2(lo,3),d:d,w:D(x.w)};
@@ -145,17 +152,26 @@ async function loadNews(){
   const j=await r.json();
   return(j.items||[]).filter(x=>/^https:\/\//.test(x.l));
 }
+function spark(v,col){
+  if(!v||v.length<2)return"";
+  const mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),r=(mx-mn)||1,W=120,H=28;
+  const p=v.map((y,i)=>(i/(v.length-1)*W).toFixed(1)+","+(H-2-(y-mn)/r*(H-4)).toFixed(1)).join(" ");
+  return'<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none"><polyline points="'+p+'" fill="none" stroke="'+col+'" stroke-width="1.5" vector-effect="non-scaling-stroke"/></svg>';
+}
+function gcard(title,val,lv,pos,vix,lab,sp){
+  return'<div class="fc"><div class="top"><small>'+title+'</small><span class="lv">'+esc(lv)+'</span></div><b>'+val+'</b>'+sp
+   +'<div class="gauge'+(vix?" v":"")+'"><i style="left:'+Math.max(2,Math.min(98,pos)).toFixed(0)+'%"></i></div><div class="gl"><span>'+lab[0]+'</span><span>'+lab[1]+'</span></div></div>';
+}
 async function loadFear(){
   let h="";
+  const x=VIXI;
+  if(x&&x.p!=null){
+    const v=+x.p,pc=x.pc?(v-x.pc)/x.pc*100:NaN,lv=v<15?"平静":v<20?"正常":v<30?"紧张":"恐慌";
+    h+=gcard("VIX 恐慌指数",v.toFixed(2),lv+(isFinite(pc)?" · "+(pc>=0?"+":"")+pc.toFixed(2)+"%":""),(v-10)/30*100,true,["平静","恐慌"],spark((x.w||[]).map(k=>k[3]),"var(--gold)"));
+  }else h+='<div class="fc"><div class="top"><small>VIX 恐慌指数</small></div><b>—</b><div class="gl"><span>数据待生成</span></div></div>';
   try{
-    const r=await jp("https://push2.eastmoney.com/api/qt/ulist.np/get","fltt=2&invt=2&fields=f2,f3,f12&secids=100.VIX");
-    const d=r&&r.data&&r.data.diff,l=d?(Array.isArray(d)?d:Object.keys(d).map(k=>d[k])):[],q=l.find(x=>typeof x.f2==="number");
-    if(q){const v=q.f2,p=typeof q.f3==="number"?"　"+(q.f3>=0?"+":"")+q.f3.toFixed(2)+"%":"";
-      h+='<div class="fc"><small>VIX 恐慌指数</small><b>'+v.toFixed(2)+'</b><span>'+(v<15?"平静":v<20?"正常":v<30?"紧张":"恐慌")+p+'</span></div>'}
-  }catch(e){}
-  try{
-    const r=await fetch("https://api.alternative.me/fng/?limit=1"),j=await r.json(),x=j.data[0];
-    h+='<div class="fc"><small>加密恐慌贪婪指数</small><b>'+esc(x.value)+'</b><span>'+esc(FZ[x.value_classification]||x.value_classification)+'</span></div>';
+    const r=await fetch("https://api.alternative.me/fng/?limit=30"),j=await r.json(),a=j.data,c=+a[0].value,pv=a[1]?+a[1].value:NaN;
+    h+=gcard("加密恐慌贪婪指数",c,(FZ[a[0].value_classification]||a[0].value_classification)+(isFinite(pv)?" · "+(c-pv>=0?"+":"")+(c-pv):""),c,false,["恐慌","贪婪"],spark(a.map(k=>+k.value).reverse(),"var(--gold)"));
   }catch(e){}
   $("#fear").innerHTML=h;
 }
@@ -227,9 +243,8 @@ function render(){
 }
 
 async function load(){
-  loadFear();
   const R=await Promise.all([loadHL().catch(()=>[]),loadFX().catch(()=>[]),loadMY().catch(()=>[]),loadNews().catch(()=>[])]);
-  data=R[0].concat(R[1],R[2]);NEWS=R[3];
+  data=R[0].concat(R[1],R[2]);NEWS=R[3];loadFear();
   ITEMS={};data.forEach(x=>{ITEMS[x.key]=x});
   if(!data.length&&!NEWS.length){$("#list").innerHTML='<div class="state"><b>行情加载失败</b><br>请检查网络后点“刷新”。</div>';return}
   $("#time").textContent="更新于 "+new Date().toLocaleTimeString("zh-CN",{hour12:false});

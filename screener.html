@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>迷你选股筛选器 · 多市场</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background:#0b1120; color:#e2e8f0; font-family:system-ui, sans-serif; font-size:13px; padding:14px; }
+    .card { background:#121928; border:1px solid #2d3a5e; border-radius:14px; padding:14px; margin-bottom:10px; cursor:pointer; transition:.15s; }
+    .card:hover { border-color:#4f7bc0; transform:translateY(-2px); }
+    .badge { font-size:10px; padding:2px 8px; border-radius:20px; background:#1e2b44; color:#8db3ff; margin-right:4px; }
+    .badge-green { background:#14532d; color:#6fcf97; }
+    .badge-red { background:#7f1d1d; color:#fca5a5; }
+    .badge-yellow { background:#78350f; color:#fbbf24; }
+    .tab { padding:6px 12px; border-radius:20px; background:#1e293b; cursor:pointer; margin-right:6px; font-size:12px; }
+    .tab.active { background:#2563eb; color:white; }
+    select, input { background:#0f172a; border:1px solid #334155; color:#e2e8f0; padding:6px; border-radius:6px; font-size:12px; width:100%; margin-bottom:6px; }
+    .detail { background:#101b2b; border:1px solid #2d4370; border-radius:14px; padding:14px; margin-top:8px; }
+    .row { display:flex; justify-content:space-between; margin:4px 0; }
+  </style>
+</head>
+<body>
+<div style="max-width:700px;margin:auto">
+  <h1 style="font-size:16px;margin-bottom:12px;">📈 迷你选股筛选器 <span class="badge">多市场</span></h1>
+
+  <!-- 市场切换 -->
+  <div style="margin-bottom:12px;" id="marketTabs">
+    <span class="tab active" onclick="switchMarket('US', this)">美股</span>
+    <span class="tab" onclick="switchMarket('TW', this)">台股</span>
+    <span class="tab" onclick="switchMarket('HK', this)">港股</span>
+  </div>
+
+  <!-- 筛选控制 -->
+  <div style="margin-bottom:12px;">
+    <input id="searchInput" placeholder="搜索代码/名称/行业..." oninput="renderList()" />
+    <select id="patternFilter" onchange="renderList()">
+      <option value="ALL">全部形态</option>
+      <option value="VCP">VCP 收缩</option>
+      <option value="CUP">杯柄</option>
+      <option value="HTF">高紧旗</option>
+    </select>
+    <select id="rsFilter" onchange="renderList()">
+      <option value="0">RS ≥ 0</option>
+      <option value="80">RS ≥ 80</option>
+      <option value="90">RS ≥ 90</option>
+    </select>
+  </div>
+
+  <div id="statusText" style="color:#8f9eb9;margin-bottom:8px;font-size:12px;">共 0 只股票</div>
+  <div id="stockList"></div>
+</div>
+
+<script>
+  // 模拟多市场数据
+  const DATA = {
+    US: [
+      { code:'NVDA', name:'NVIDIA', rs:96, pattern:'HTF', industry:'半导体', support:120, resistance:140, note:'AI算力龙头，动能偏强，回踩支撑轻仓多。' },
+      { code:'AAPL', name:'Apple', rs:88, pattern:'CUP', industry:'消费电子', support:210, resistance:235, note:'杯柄形态，突破需量能配合。' },
+      { code:'TSLA', name:'Tesla', rs:75, pattern:'VCP', industry:'电动车', support:170, resistance:200, note:'波动大，等待VCP收缩完成。' },
+      { code:'META', name:'Meta', rs:92, pattern:'HTF', industry:'社交平台', support:480, resistance:530, note:'高紧旗，关注突破。' },
+      { code:'AMD', name:'AMD', rs:82, pattern:'VCP', industry:'半导体', support:150, resistance:175, note:'VCP收缩中，关注量能。' },
+    ],
+    TW: [
+      { code:'2330.TW', name:'台积电', rs:95, pattern:'HTF', industry:'半导体', support:900, resistance:1050, note:'先进制程强势，回踩支撑多。' },
+      { code:'2317.TW', name:'鸿海', rs:78, pattern:'CUP', industry:'电子代工', support:180, resistance:210, note:'杯柄形态，关注量能。' },
+      { code:'2454.TW', name:'联发科', rs:85, pattern:'VCP', industry:'IC设计', support:1200, resistance:1380, note:'VCP收缩，等待突破。' },
+    ],
+    HK: [
+      { code:'0700.HK', name:'腾讯', rs:90, pattern:'HTF', industry:'互联网', support:380, resistance:420, note:'高紧旗，动能强。' },
+      { code:'3690.HK', name:'美团', rs:80, pattern:'CUP', industry:'本地生活', support:120, resistance:145, note:'杯柄，关注突破。' },
+      { code:'9988.HK', name:'阿里巴巴', rs:72, pattern:'VCP', industry:'电商', support:80, resistance:95, note:'VCP收缩中。' },
+    ]
+  };
+
+  let currentMarket = 'US';
+  let expandedCode = null;
+
+  function switchMarket(m, el) {
+    currentMarket = m;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    renderList();
+  }
+
+  function renderList() {
+    const kw = document.getElementById('searchInput').value.toLowerCase();
+    const pat = document.getElementById('patternFilter').value;
+    const rsMin = parseInt(document.getElementById('rsFilter').value);
+
+    let list = DATA[currentMarket].filter(s => {
+      if (pat !== 'ALL' && s.pattern !== pat) return false;
+      if (s.rs < rsMin) return false;
+      if (kw && !(s.code + s.name + s.industry).toLowerCase().includes(kw)) return false;
+      return true;
+    });
+
+    document.getElementById('statusText').innerText = `共 ${list.length} 只股票`;
+
+    const container = document.getElementById('stockList');
+    container.innerHTML = list.map(s => {
+      const patBadge = s.pattern === 'HTF' ? 'badge-green' : (s.pattern === 'CUP' ? 'badge-yellow' : 'badge');
+      const rsColor = s.rs >= 90 ? '#6fcf97' : (s.rs >= 80 ? '#fbbf24' : '#f87171');
+      const isOpen = expandedCode === s.code;
+
+      return `
+        <div class="card" onclick="toggleDetail('${s.code}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div>
+              <strong style="font-size:15px;">${s.code}</strong>
+              <span style="color:#8f9eb9;margin-left:6px;">${s.name}</span>
+            </div>
+            <div>
+              <span class="badge" style="background:#1e3a5f;color:${rsColor};font-weight:bold;">RS ${s.rs}</span>
+              <span class="badge ${patBadge}">${s.pattern}</span>
+            </div>
+          </div>
+          <div style="color:#8f9eb9;font-size:12px;margin-top:6px;">行业：${s.industry}</div>
+
+          ${isOpen ? `
+            <div class="detail">
+              <div class="row"><span>支撑位</span><strong>${s.support}</strong></div>
+              <div class="row"><span>阻力位</span><strong>${s.resistance}</strong></div>
+              <div style="margin-top:8px;color:#cbd5e9;">${s.note}</div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleDetail(code) {
+    expandedCode = expandedCode === code ? null : code;
+    renderList();
+  }
+
+  renderList();
+</script>
+</body>
+</html>

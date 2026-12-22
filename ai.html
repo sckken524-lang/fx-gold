@@ -38,6 +38,10 @@
     .dark .src-vantage { color: #818cf8; } .dark .src-forexcom { color: #60a5fa; } .dark .src-equiti { color: #fb923c; }
     .dark .src-litefinance { color: #38bdf8; } .dark .src-nasdaq { color: #f87171; } .dark .src-kitco { color: #2dd4bf; }
     .dark .src-admirals { color: #4ade80; } .dark .src-investing { color: #c084fc; }
+    /* 强制让深色模式下表格正文文字可见 */
+    .dark .feed-table td { color: #e2e8f0; }
+    .dark .feed-row .title-cell { color: #f1f5f9; }
+    .dark .detail-row td { color: #cbd5e1; }
   </style>
 </head>
 <body class="min-h-screen dark">
@@ -68,7 +72,7 @@
       </div>
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
         <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>比特币 BTC</span><span id="btc-trend" class="font-mono font-bold">实时</span></div>
-        <div id="btc-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">44,713</div>
+        <div id="btc-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">45,498</div>
       </div>
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
         <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>纳斯达克综合</span><span class="font-mono text-emerald-700 dark:text-emerald-400 font-bold">+4.14%</span></div>
@@ -188,9 +192,9 @@
         const tr = document.createElement('tr');
         tr.className = 'feed-row' + (isWatch ? ' is-watch' : '');
         tr.innerHTML = `
-          <td class="text-center font-mono text-xs">${item.time}</td>
+          <td class="text-center font-mono text-xs text-slate-700 dark:text-slate-300">${item.time}</td>
           <td class="text-center font-semibold ${item.sourceClass}">${item.source}</td>
-          <td class="font-medium">${highlightKeywords(item.title, keywords, watchlistVal)}</td>
+          <td class="font-medium text-slate-800 dark:text-slate-100 title-cell">${highlightKeywords(item.title, keywords, watchlistVal)}</td>
         `;
         tr.addEventListener('click', () => { expandedRowId = expandedRowId === item.id ? null : item.id; renderNews(); });
         tbody.appendChild(tr);
@@ -198,7 +202,7 @@
         if (isExpanded) {
           const detailTr = document.createElement('tr');
           detailTr.className = 'detail-row';
-          detailTr.innerHTML = `<td colspan="3"><strong>对你的意义：</strong>${item.meaning}<br><a href="${item.url}" target="_blank" class="text-blue-600 underline">查看来源 ↗</a></td>`;
+          detailTr.innerHTML = `<td colspan="3" class="text-slate-700 dark:text-slate-200"><strong>对你的意义：</strong>${item.meaning}<br><a href="${item.url}" target="_blank" class="text-blue-600 dark:text-blue-400 underline">查看来源 ↗</a></td>`;
           tbody.appendChild(detailTr);
         }
       });
@@ -217,7 +221,6 @@
 
     async function updateRealPrices() {
       const timeout = (ms) => new Promise((_, rej) => setTimeout(() => rej('timeout'), ms));
-      // 1. 比特币
       try {
         const res = await Promise.race([fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true'), timeout(6000)]);
         const data = await res.json();
@@ -229,8 +232,6 @@
           document.getElementById('btc-trend').innerHTML = `<span class="${cls}">${chg>=0?'↑':'↓'} ${Math.abs(chg)}%</span>`;
         }
       } catch(e) {}
-
-      // 2. 外汇
       try {
         const res = await Promise.race([fetch('https://open.er-api.com/v6/latest/USD'), timeout(6000)]);
         const data = await res.json();
@@ -243,8 +244,6 @@
           document.getElementById('jpy-analysis-price').innerText = jpy;
         }
       } catch(e) {}
-
-      // 3. 黄金
       try {
         const res = await Promise.race([fetch('https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=1d&interval=1d'), timeout(6000)]);
         const data = await res.json();
@@ -253,7 +252,6 @@
         document.getElementById('gold-val').innerText = `$${p.toLocaleString()} (${pct}%)`;
         document.getElementById('gold-analysis-price').innerText = `$${p.toLocaleString()}`;
       } catch(e) {}
-
       const now = new Date();
       document.getElementById('live-time-badge').innerText = `更新 ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
     }

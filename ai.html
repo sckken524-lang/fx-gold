@@ -34,10 +34,10 @@
     .dark .term-input, .dark .term-select { border-color: #334155; background-color: #0f172a; color: #f1f5f9; }
     .src-vantage { color: #3b49df; } .src-forexcom { color: #1d4ed8; } .src-equiti { color: #c2410c; }
     .src-litefinance { color: #0369a1; } .src-nasdaq { color: #dc2626; } .src-kitco { color: #0f766e; }
-    .src-admirals { color: #15803d; } .src-investing { color: #7e22ce; } .src-coindesk { color: #f97316; }
+    .src-admirals { color: #15803d; } .src-investing { color: #7e22ce; }
     .dark .src-vantage { color: #818cf8; } .dark .src-forexcom { color: #60a5fa; } .dark .src-equiti { color: #fb923c; }
     .dark .src-litefinance { color: #38bdf8; } .dark .src-nasdaq { color: #f87171; } .dark .src-kitco { color: #2dd4bf; }
-    .dark .src-admirals { color: #4ade80; } .dark .src-investing { color: #c084fc; } .dark .src-coindesk { color: #fb923c; }
+    .dark .src-admirals { color: #4ade80; } .dark .src-investing { color: #c084fc; }
     .dark .feed-table td { color: #e2e8f0; }
     .dark .feed-row .title-cell { color: #f1f5f9; }
     .dark .detail-row td { color: #cbd5e1; }
@@ -130,7 +130,6 @@
             <option value="Kitco">Kitco</option>
             <option value="Admirals">Admirals</option>
             <option value="Investing.com">Investing.com</option>
-            <option value="CoinDesk">CoinDesk</option>
           </select>
         </div>
         <div class="flex items-center gap-1.5 flex-1 min-w-[200px]">
@@ -162,8 +161,7 @@
   </div>
 
   <script>
-    // 永久兜底快讯
-    const FALLBACK_NEWS = [
+    const NEWS_DATA = [
       { id:1, time:'12-18', source:'Vantage', sourceClass:'src-vantage', title:'欧央行官员 Emmanuel Moulin 表示在年内三次加息后利率仍“非常温和”', meaning:'直接决定欧美利差叙事与美元指数短线方向。', url:'https://www.vantagemarkets.com', tags:['EUR/USD','欧元','欧央行'] },
       { id:2, time:'12-18', source:'FOREX.com', sourceClass:'src-forexcom', title:'EUR/USD 欧央行升息 0.25% 至 2.75% 后的通胀评估与技术走势解析', meaning:'辅助判断欧元/美元关键支撑与反弹空间。', url:'https://www.forex.com', tags:['EUR/USD','欧元'] },
       { id:3, time:'12-18', source:'LiteFinance', sourceClass:'src-litefinance', title:'USD/JPY 波浪分析：关注 162.16 前高与下方 151.76–148.92 技术分歧区域', meaning:'反映套息交易与政策预期冲突。', url:'https://www.litefinance.org', tags:['USD/JPY','日元'] },
@@ -174,13 +172,9 @@
       { id:8, time:'12-18', source:'Admirals', sourceClass:'src-admirals', title:'比特币 ETF 资金流入推动 BTC 保持强势', meaning:'加密资产风险偏好强，注意波动。', url:'https://www.admirals.com', tags:['比特币','BTC'] }
     ];
 
-    let NEWS_DATA = [...FALLBACK_NEWS];
     let expandedRowId = null;
 
     function renderNews() {
-      // 如果数据为空，强制还原兜底，防止0/0
-      if (!NEWS_DATA || NEWS_DATA.length === 0) NEWS_DATA = [...FALLBACK_NEWS];
-
       const sourceVal = document.getElementById('sourceSelect').value;
       const keywordVal = document.getElementById('keywordInput').value.trim().toLowerCase();
       const watchlistVal = document.getElementById('watchlistInput').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -233,43 +227,6 @@
       return result;
     }
 
-    // 安全自动拉快讯：失败绝不覆盖兜底
-    async function updateNews() {
-      const timeout = (ms) => new Promise((_, rej) => setTimeout(() => rej('timeout'), ms));
-      try {
-        const newsRes = await Promise.race([
-          fetch('https://min-api.cryptocompare.com/data/v2/news/?lang=EN'),
-          timeout(6000)
-        ]);
-        const newsData = await newsRes.json();
-        if (newsData && newsData.Data && newsData.Data.length > 0) {
-          const fresh = newsData.Data.slice(0, 10).map((n, idx) => {
-            const d = new Date(n.published_on * 1000);
-            const timeStr = `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-            return {
-              id: 1000 + idx,
-              time: timeStr,
-              source: 'CoinDesk',
-              sourceClass: 'src-coindesk',
-              title: n.title,
-              meaning: '加密市场实时快讯，影响比特币及风险资产情绪。',
-              url: n.url,
-              tags: ['比特币','加密货币','BTC']
-            };
-          });
-          // 合并兜底，绝不空白
-          NEWS_DATA = [...fresh, ...FALLBACK_NEWS.slice(0, 3)];
-          renderNews();
-        }
-      } catch (e) {
-        console.log('自动快讯拉取失败，保留兜底', e);
-        if (!NEWS_DATA || NEWS_DATA.length === 0) {
-          NEWS_DATA = [...FALLBACK_NEWS];
-          renderNews();
-        }
-      }
-    }
-
     async function fetchYahooProxy(ticker) {
       const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=1d&interval=1d`;
       const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(yUrl)}`;
@@ -297,4 +254,38 @@
           const cls = chg >= 0 ? 'text-emerald-400' : 'text-rose-400';
           const el = document.getElementById('btc-val');
           el.innerHTML = `${price} <span class="text-xs ${cls}">${chg>=0?'+':''}${chg}%</span>`;
-          document.getElementById('btc-tren
+          document.getElementById('btc-trend').innerHTML = `<span class="${cls}">${chg>=0?'↑':'↓'} ${Math.abs(chg)}%</span>`;
+          flashEl(el);
+        }
+      } catch(e) {}
+
+      try {
+        const res = await Promise.race([fetch('https://open.er-api.com/v6/latest/USD'), timeout(6000)]);
+        const data = await res.json();
+        if (data.rates) {
+          const eur = (1 / data.rates.EUR).toFixed(4);
+          const jpy = data.rates.JPY.toFixed(2);
+          const eurEl = document.getElementById('eur-val');
+          const jpyEl = document.getElementById('jpy-val');
+          eurEl.innerText = eur;
+          jpyEl.innerText = jpy;
+          document.getElementById('eur-analysis-price').innerText = eur;
+          document.getElementById('jpy-analysis-price').innerText = jpy;
+          flashEl(eurEl); flashEl(jpyEl);
+        }
+      } catch(e) {}
+
+      try {
+        const g = await fetchYahooProxy('GC=F');
+        const el = document.getElementById('gold-val');
+        el.innerText = `$${g.price.toLocaleString()} (${g.chg.toFixed(2)}%)`;
+        document.getElementById('gold-analysis-price').innerText = `$${g.price.toLocaleString()}`;
+        flashEl(el);
+      } catch(e) {}
+      try {
+        const ixic = await fetchYahooProxy('^IXIC');
+        const cls = ixic.chg >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400';
+        const el = document.getElementById('ixic-val');
+        el.innerText = ixic.price.toLocaleString(undefined, {maximumFractionDigits:2});
+        document.getElementById('ixic-chg').innerHTML = `<span class="${cls}">${ixic.chg>=0?'+':''}${ixic.chg.toFixed(2)}%</span>`;
+       

@@ -8,14 +8,7 @@
   <script>
     tailwind.config = {
       darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Inter"', '"PingFang SC"', '"Microsoft YaHei"', 'system-ui', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace']
-          }
-        }
-      }
+      theme: { extend: { fontFamily: { sans: ['"Inter"','"PingFang SC"','"Microsoft YaHei"','system-ui','sans-serif'], mono: ['"JetBrains Mono"','ui-monospace','SFMono-Regular','Menlo','Monaco','Consolas','monospace'] } } }
     };
   </script>
   <style>
@@ -32,15 +25,12 @@
     .feed-row:hover { background-color: #f4f7fb; }
     .dark .feed-row:hover { background-color: #17233b; }
     .feed-row.is-watch { background-color: #e6f2ff; }
-    .feed-row.is-watch:hover { background-color: #d6e9ff; }
     .dark .feed-row.is-watch { background-color: rgba(56, 189, 248, 0.15); }
-    .dark .feed-row.is-watch:hover { background-color: rgba(56, 189, 248, 0.24); }
     .detail-row td { background-color: #f8fafc; padding: 10px 14px; }
     .dark .detail-row td { background-color: #111b30; }
     mark.kw-mark { background-color: #fef08a; color: #0f172a; padding: 0 2px; border-radius: 2px; font-weight: 600; }
     .dark mark.kw-mark { background-color: #ca8a04; color: #ffffff; }
-    .term-input, .term-select { border: 1px solid #c2cad6; background-color: #ffffff; color: #0f172a; border-radius: 4px; padding: 3px 8px; font-size: 13px; outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease; }
-    .term-input:focus, .term-select:focus { border-color: #2563eb; box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14); }
+    .term-input, .term-select { border: 1px solid #c2cad6; background-color: #ffffff; color: #0f172a; border-radius: 4px; padding: 3px 8px; font-size: 13px; outline: none; }
     .dark .term-input, .dark .term-select { border-color: #334155; background-color: #0f172a; color: #f1f5f9; }
     .src-vantage { color: #3b49df; } .src-forexcom { color: #1d4ed8; } .src-equiti { color: #c2410c; }
     .src-litefinance { color: #0369a1; } .src-nasdaq { color: #dc2626; } .src-kitco { color: #0f766e; }
@@ -51,10 +41,7 @@
   </style>
 </head>
 <body class="min-h-screen dark">
-
   <div class="max-w-6xl mx-auto px-2.5 sm:px-4 py-3 space-y-3">
-
-    <!-- 顶部 -->
     <header class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
       <div class="flex items-center gap-2.5">
         <div class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
@@ -62,27 +49,26 @@
         <span id="live-time-badge" class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">实盘数据加载中...</span>
       </div>
       <div class="flex items-center gap-2">
-        <button id="themeToggleBtn" type="button" class="px-2.5 py-1 text-xs font-medium rounded border border-[#c2cad6] dark:border-slate-600 bg-[#f8fafc] hover:bg-[#edf1f6] dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 cursor-pointer transition">☀️ 浅色模式</button>
+        <button id="themeToggleBtn" type="button" class="px-2.5 py-1 text-xs font-medium rounded border border-[#c2cad6] dark:border-slate-600 bg-[#f8fafc] dark:bg-slate-800 text-slate-700 dark:text-slate-200 cursor-pointer">☀️ 浅色模式</button>
       </div>
     </header>
 
-    <!-- 实时看板 -->
     <section aria-label="实时市场走势看板" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 tabular-nums">
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
-        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>EUR/USD</span><span id="eur-trend" class="text-rose-600 dark:text-rose-400">实时</span></div>
-        <div id="eur-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">加载中...</div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>EUR/USD</span><span class="text-rose-600 dark:text-rose-400">实时</span></div>
+        <div id="eur-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">1.0710</div>
       </div>
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
-        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>USD/JPY</span><span id="jpy-trend" class="text-amber-700 dark:text-amber-400">实时</span></div>
-        <div id="jpy-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">加载中...</div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>USD/JPY</span><span class="text-amber-700 dark:text-amber-400">实时</span></div>
+        <div id="jpy-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">161.05</div>
       </div>
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
         <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>现货黄金 XAU/USD</span><span class="text-amber-600 dark:text-amber-400">避险</span></div>
-        <div id="gold-val" class="mt-1 text-sm sm:text-base font-mono font-bold text-amber-700 dark:text-amber-400">加载中...</div>
+        <div id="gold-val" class="mt-1 text-sm sm:text-base font-mono font-bold text-amber-700 dark:text-amber-400">$3,680</div>
       </div>
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
         <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>比特币 BTC</span><span id="btc-trend" class="font-mono font-bold">实时</span></div>
-        <div id="btc-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">加载中...</div>
+        <div id="btc-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">44,713</div>
       </div>
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
         <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>纳斯达克综合</span><span class="font-mono text-emerald-700 dark:text-emerald-400 font-bold">+4.14%</span></div>
@@ -94,55 +80,30 @@
       </div>
     </section>
 
-    <!-- 技术分析区 -->
     <section class="grid grid-cols-1 lg:grid-cols-3 gap-2.5">
-      <article class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-3 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2 mb-2">
-            <h2 class="font-bold text-slate-900 dark:text-white text-[13px] flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-sm bg-blue-600"></span>EUR/USD 深度分析</h2>
-            <span id="eur-analysis-price" class="font-mono text-xs font-semibold text-blue-700 dark:text-blue-400">--</span>
-          </div>
-          <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">受欧美利差与欧央行政策评估压制，实时汇价见右上。建议观望或轻仓，关注 1.0750 支撑与 1.0850 阻力。</p>
+      <article class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-3 shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2 mb-2">
+          <h2 class="font-bold text-slate-900 dark:text-white text-[13px]">EUR/USD 深度分析</h2>
+          <span id="eur-analysis-price" class="font-mono text-xs font-semibold text-blue-700 dark:text-blue-400">1.0710</span>
         </div>
-        <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400"><span>核心驱动：欧央行利差</span><span class="font-semibold text-rose-600 dark:text-rose-400">短线震荡</span></div>
+        <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">受欧美利差与欧央行政策评估压制，实时汇价见右上。建议观望或轻仓，关注 1.0750 支撑与 1.0850 阻力。</p>
       </article>
-      <article class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-3 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2 mb-2">
-            <h2 class="font-bold text-slate-900 dark:text-white text-[13px] flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-sm bg-orange-500"></span>USD/JPY 深度分析</h2>
-            <span id="jpy-analysis-price" class="font-mono text-xs font-semibold text-orange-700 dark:text-orange-400">--</span>
-          </div>
-          <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">日本央行政策指引主导，若偏鸽汇价易上探前高；关注政策窗口与套息交易情绪。</p>
+      <article class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-3 shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2 mb-2">
+          <h2 class="font-bold text-slate-900 dark:text-white text-[13px]">USD/JPY 深度分析</h2>
+          <span id="jpy-analysis-price" class="font-mono text-xs font-semibold text-orange-700 dark:text-orange-400">161.05</span>
         </div>
-        <div class="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 grid grid-cols-2 gap-2 text-[11px] font-mono tabular-nums">
-          <div class="bg-slate-50 dark:bg-slate-800/70 rounded px-2 py-1 border border-slate-200 dark:border-slate-700"><span class="text-slate-500 dark:text-slate-400 font-sans">上方前高：</span>162.16</div>
-          <div class="bg-slate-50 dark:bg-slate-800/70 rounded px-2 py-1 border border-slate-200 dark:border-slate-700"><span class="text-slate-500 dark:text-slate-400 font-sans">下方支撑：</span>151.76</div>
-        </div>
+        <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">日本央行政策指引主导，若偏鸽汇价易上探前高；关注政策窗口与套息交易情绪。</p>
       </article>
-      <article class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-3 shadow-sm flex flex-col justify-between">
-        <div>
-          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2 mb-2">
-            <h2 class="font-bold text-slate-900 dark:text-white text-[13px] flex items-center gap-1.5"><span class="inline-block w-2 h-2 rounded-sm bg-amber-500"></span>XAU/USD 黄金分析</h2>
-            <span id="gold-analysis-price" class="font-mono text-xs font-semibold text-amber-700 dark:text-amber-400">--</span>
-          </div>
-          <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed mb-2">依托美元波动及地缘避险情绪反弹，关注美联储政策预期变化。</p>
+      <article class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-3 shadow-sm">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 pb-2 mb-2">
+          <h2 class="font-bold text-slate-900 dark:text-white text-[13px]">XAU/USD 黄金分析</h2>
+          <span id="gold-analysis-price" class="font-mono text-xs font-semibold text-amber-700 dark:text-amber-400">$3,680</span>
         </div>
-        <table class="w-full text-[11px] border-collapse tabular-nums">
-          <tbody>
-            <tr>
-              <th class="border border-slate-200 dark:border-slate-700 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 px-2 py-1 text-left w-16 font-semibold">支撑位</th>
-              <td class="border border-slate-200 dark:border-slate-700 px-2 py-1 font-mono text-slate-800 dark:text-slate-200">回踩支撑轻仓多</td>
-            </tr>
-            <tr>
-              <th class="border border-slate-200 dark:border-slate-700 bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 px-2 py-1 text-left w-16 font-semibold">压力位</th>
-              <td class="border border-slate-200 dark:border-slate-700 px-2 py-1 font-mono text-slate-800 dark:text-slate-200">前高附近注意止盈</td>
-            </tr>
-          </tbody>
-        </table>
+        <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">依托美元波动及地缘避险情绪反弹，关注美联储政策预期变化。</p>
       </article>
     </section>
 
-    <!-- 筛选控制台 -->
     <section class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md shadow-sm p-2.5 sm:p-3 space-y-2">
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <div class="flex items-center gap-1.5">
@@ -161,12 +122,12 @@
         </div>
         <div class="flex items-center gap-1.5 flex-1 min-w-[200px]">
           <label for="keywordInput" class="font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">筛选：</label>
-          <input id="keywordInput" type="text" class="term-input w-full" placeholder="关键字/代号筛选（支持空格分隔多词）" />
+          <input id="keywordInput" type="text" class="term-input w-full" placeholder="关键字/代号筛选" />
         </div>
       </div>
       <div class="flex items-center gap-1.5">
         <label for="watchlistInput" class="font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">自选：</label>
-        <input id="watchlistInput" type="text" class="term-input w-full" value="EUR/USD,USD/JPY,纳斯达克,黄金,比特币" placeholder="逗号分隔" />
+        <input id="watchlistInput" type="text" class="term-input w-full" value="EUR/USD,USD/JPY,纳斯达克,黄金,比特币" />
       </div>
       <div class="flex items-center gap-1.5">
         <label for="excludeInput" class="font-bold text-slate-800 dark:text-slate-200 whitespace-nowrap">排除：</label>
@@ -176,43 +137,27 @@
 
     <div class="flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-600 dark:text-slate-400">
       <div id="statusText" class="tabular-nums">显示 0 / 0 条快讯</div>
-      <div class="flex items-center gap-3">
-        <button id="resetBtn" type="button" class="text-blue-600 dark:text-blue-400 hover:underline font-medium cursor-pointer">重置筛选</button>
-      </div>
+      <button id="resetBtn" type="button" class="text-blue-600 dark:text-blue-400 hover:underline font-medium">重置筛选</button>
     </div>
 
     <section class="bg-white dark:bg-slate-900 rounded-md shadow-sm overflow-x-auto">
       <table class="feed-table text-[13px]">
-        <thead>
-          <tr>
-            <th class="w-[88px] sm:w-[100px] whitespace-nowrap">时间</th>
-            <th class="w-[116px] sm:w-[128px] whitespace-nowrap">来源</th>
-            <th class="text-left">标题</th>
-          </tr>
-        </thead>
+        <thead><tr><th class="w-[88px]">时间</th><th class="w-[116px]">来源</th><th class="text-left">标题</th></tr></thead>
         <tbody id="newsTableBody"></tbody>
       </table>
     </section>
-
-    <footer class="px-1 pt-1 pb-4 text-[11px] text-slate-500 dark:text-slate-400 flex flex-wrap items-center justify-between gap-2">
-      <span>实时数据自动刷新 · 技术分析与快讯仅供参考，不构成投资建议。</span>
-      <span class="font-mono">外汇 · 美股 · 黄金 · 比特币</span>
-    </footer>
   </div>
 
   <script>
-    // 快讯数据
     const NEWS_DATA = [
       { id:1, time:'12-18', source:'Vantage', sourceClass:'src-vantage', title:'欧央行官员 Emmanuel Moulin 表示在年内三次加息后利率仍“非常温和”', meaning:'直接决定欧美利差叙事与美元指数短线方向。', url:'https://www.vantagemarkets.com', tags:['EUR/USD','欧元','欧央行'] },
-      { id:2, time:'12-18', source:'FOREX.com', sourceClass:'src-forexcom', title:'EUR/USD 欧央行升息 0.25% 至 2.75% 后的通胀评估与技术走势解析', meaning:'辅助判断欧元/美元在利差压制下的关键支撑与反弹空间。', url:'https://www.forex.com', tags:['EUR/USD','欧元','2.75%'] },
-      { id:3, time:'12-18', source:'LiteFinance', sourceClass:'src-litefinance', title:'USD/JPY 波浪分析：关注 162.16 前高与下方 151.76–148.92 技术分歧区域', meaning:'反映套息交易与政策预期冲突，决定日元弹性。', url:'https://www.litefinance.org', tags:['USD/JPY','日元','技术面'] },
-      { id:4, time:'12-18', source:'Equiti', sourceClass:'src-equiti', title:'日本央行今日利率决议聚焦 1.25% → 1.50% 年内第三次加息与 2027 指引', meaning:'BoJ 指引强弱直接决定 USD/JPY 能否突破前高。', url:'https://www.equiti.com', tags:['USD/JPY','日本央行','BoJ'] },
-      { id:5, time:'12-17', source:'Equiti', sourceClass:'src-equiti', title:'日本贸易逆差超预期扩大，叠加政策预期推动 USD/JPY 此前触及 162.16 附近', meaning:'贸易赤字持续施压日元基本面。', url:'https://www.equiti.com', tags:['USD/JPY','日本','贸易逆差'] },
-      { id:6, time:'12-18', source:'Investing.com', sourceClass:'src-investing', title:'荷莫茲海峽油轮事件推升避险情绪，布伦特原油逼近 $90 关口', meaning:'推升通胀担忧与能源成本，同步强化黄金避险买盘。', url:'https://www.investing.com', tags:['布伦特原油','避险','黄金'] },
-      { id:7, time:'12-18', source:'Kitco', sourceClass:'src-kitco', title:'现货黄金自 $3,615 反弹至 $3,674–$3,702 区间，美联储加息形成拉锯', meaning:'黄金多空博弈加剧，关注区间突破。', url:'https://www.kitco.com', tags:['黄金','XAU/USD','美联储'] },
-      { id:8, time:'12-17', source:'Nasdaq', sourceClass:'src-nasdaq', title:'纳斯达克综合指数周涨 +4.14%，标普500 +3.19%，科技股领涨', meaning:'风险偏好回暖，美股动能偏强。', url:'https://www.nasdaq.com', tags:['纳斯达克','美股','科技股'] },
-      { id:9, time:'12-18', source:'Admirals', sourceClass:'src-admirals', title:'比特币 ETF 资金流入推动 BTC 保持强势，关注回踩支撑机会', meaning:'加密资产风险偏好强，但波动大需控仓。', url:'https://www.admirals.com', tags:['比特币','BTC','ETF'] },
-      { id:10, time:'12-18', source:'Vantage', sourceClass:'src-vantage', title:'美元指数小幅承压，欧元/美元与英镑/美元短线震荡', meaning:'美元走弱利好非美货币和黄金。', url:'https://www.vantagemarkets.com', tags:['美元指数','EUR/USD','英镑'] }
+      { id:2, time:'12-18', source:'FOREX.com', sourceClass:'src-forexcom', title:'EUR/USD 欧央行升息 0.25% 至 2.75% 后的通胀评估与技术走势解析', meaning:'辅助判断欧元/美元关键支撑与反弹空间。', url:'https://www.forex.com', tags:['EUR/USD','欧元'] },
+      { id:3, time:'12-18', source:'LiteFinance', sourceClass:'src-litefinance', title:'USD/JPY 波浪分析：关注 162.16 前高与下方 151.76–148.92 技术分歧区域', meaning:'反映套息交易与政策预期冲突。', url:'https://www.litefinance.org', tags:['USD/JPY','日元'] },
+      { id:4, time:'12-18', source:'Equiti', sourceClass:'src-equiti', title:'日本央行今日利率决议聚焦 1.25% → 1.50% 年内第三次加息与 2027 指引', meaning:'BoJ 指引强弱直接决定 USD/JPY 能否突破前高。', url:'https://www.equiti.com', tags:['USD/JPY','日本央行'] },
+      { id:5, time:'12-18', source:'Investing.com', sourceClass:'src-investing', title:'荷莫茲海峽油轮事件推升避险情绪，布伦特原油逼近 $90 关口', meaning:'推升通胀担忧，强化黄金避险买盘。', url:'https://www.investing.com', tags:['黄金','原油','避险'] },
+      { id:6, time:'12-18', source:'Kitco', sourceClass:'src-kitco', title:'现货黄金自 $3,615 反弹至 $3,674–$3,702 区间', meaning:'黄金多空博弈加剧，关注区间突破。', url:'https://www.kitco.com', tags:['黄金','XAU/USD'] },
+      { id:7, time:'12-17', source:'Nasdaq', sourceClass:'src-nasdaq', title:'纳斯达克综合指数周涨 +4.14%，标普500 +3.19%，科技股领涨', meaning:'风险偏好回暖，美股动能偏强。', url:'https://www.nasdaq.com', tags:['纳斯达克','美股'] },
+      { id:8, time:'12-18', source:'Admirals', sourceClass:'src-admirals', title:'比特币 ETF 资金流入推动 BTC 保持强势', meaning:'加密资产风险偏好强，注意波动。', url:'https://www.admirals.com', tags:['比特币','BTC'] }
     ];
 
     let expandedRowId = null;
@@ -222,7 +167,6 @@
       const keywordVal = document.getElementById('keywordInput').value.trim().toLowerCase();
       const watchlistVal = document.getElementById('watchlistInput').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
       const excludeVal = document.getElementById('excludeInput').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
-
       const keywords = keywordVal.split(/\s+/).filter(Boolean);
 
       const filtered = NEWS_DATA.filter(item => {
@@ -244,29 +188,20 @@
         const tr = document.createElement('tr');
         tr.className = 'feed-row' + (isWatch ? ' is-watch' : '');
         tr.innerHTML = `
-          <td class="text-center font-mono text-xs whitespace-nowrap">${item.time}</td>
-          <td class="text-center font-semibold ${item.sourceClass} whitespace-nowrap">${item.source}</td>
-          <td class="text-slate-800 dark:text-slate-100 font-medium">${highlightKeywords(item.title, keywords, watchlistVal)}</td>
+          <td class="text-center font-mono text-xs">${item.time}</td>
+          <td class="text-center font-semibold ${item.sourceClass}">${item.source}</td>
+          <td class="font-medium">${highlightKeywords(item.title, keywords, watchlistVal)}</td>
         `;
-        tr.addEventListener('click', () => {
-          expandedRowId = expandedRowId === item.id ? null : item.id;
-          renderNews();
-        });
+        tr.addEventListener('click', () => { expandedRowId = expandedRowId === item.id ? null : item.id; renderNews(); });
         tbody.appendChild(tr);
 
         if (isExpanded) {
           const detailTr = document.createElement('tr');
           detailTr.className = 'detail-row';
-          detailTr.innerHTML = `
-            <td colspan="3" class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
-              <div><strong>对你的意义：</strong>${item.meaning}</div>
-              <div class="mt-1"><a href="${item.url}" target="_blank" class="text-blue-600 dark:text-blue-400 underline">查看来源链接 ↗</a></div>
-            </td>
-          `;
+          detailTr.innerHTML = `<td colspan="3"><strong>对你的意义：</strong>${item.meaning}<br><a href="${item.url}" target="_blank" class="text-blue-600 underline">查看来源 ↗</a></td>`;
           tbody.appendChild(detailTr);
         }
       });
-
       document.getElementById('statusText').innerText = `显示 ${filtered.length} / ${NEWS_DATA.length} 条快讯`;
     }
 
@@ -274,17 +209,76 @@
       let result = text;
       [...keywords, ...watchlist].forEach(kw => {
         if (!kw) return;
-        const regex = new RegExp(`(${escapeRegExp(kw)})`, 'gi');
+        const regex = new RegExp(`(${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})`, 'gi');
         result = result.replace(regex, '<mark class="kw-mark">$1</mark>');
       });
       return result;
     }
 
-    function escapeRegExp(str) {
-      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    async function updateRealPrices() {
+      const timeout = (ms) => new Promise((_, rej) => setTimeout(() => rej('timeout'), ms));
+      // 1. 比特币
+      try {
+        const res = await Promise.race([fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true'), timeout(6000)]);
+        const data = await res.json();
+        if (data.bitcoin) {
+          const price = data.bitcoin.usd.toLocaleString();
+          const chg = data.bitcoin.usd_24h_change.toFixed(2);
+          const cls = chg >= 0 ? 'text-emerald-400' : 'text-rose-400';
+          document.getElementById('btc-val').innerHTML = `${price} <span class="text-xs ${cls}">${chg>=0?'+':''}${chg}%</span>`;
+          document.getElementById('btc-trend').innerHTML = `<span class="${cls}">${chg>=0?'↑':'↓'} ${Math.abs(chg)}%</span>`;
+        }
+      } catch(e) {}
+
+      // 2. 外汇
+      try {
+        const res = await Promise.race([fetch('https://open.er-api.com/v6/latest/USD'), timeout(6000)]);
+        const data = await res.json();
+        if (data.rates) {
+          const eur = (1 / data.rates.EUR).toFixed(4);
+          const jpy = data.rates.JPY.toFixed(2);
+          document.getElementById('eur-val').innerText = eur;
+          document.getElementById('jpy-val').innerText = jpy;
+          document.getElementById('eur-analysis-price').innerText = eur;
+          document.getElementById('jpy-analysis-price').innerText = jpy;
+        }
+      } catch(e) {}
+
+      // 3. 黄金
+      try {
+        const res = await Promise.race([fetch('https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=1d&interval=1d'), timeout(6000)]);
+        const data = await res.json();
+        const p = data.chart.result[0].meta.regularMarketPrice;
+        const pct = data.chart.result[0].meta.regularMarketChangePercent.toFixed(2);
+        document.getElementById('gold-val').innerText = `$${p.toLocaleString()} (${pct}%)`;
+        document.getElementById('gold-analysis-price').innerText = `$${p.toLocaleString()}`;
+      } catch(e) {}
+
+      const now = new Date();
+      document.getElementById('live-time-badge').innerText = `更新 ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
     }
 
-    // 实时数据更新
-    async function updateRealPrices() {
-      try {
-        const btcRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=tr
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      document.body.classList.toggle('dark');
+      document.getElementById('themeToggleBtn').innerText = document.body.classList.contains('dark') ? '☀️ 浅色模式' : '🌙 深色模式';
+    });
+
+    ['sourceSelect','keywordInput','watchlistInput','excludeInput'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderNews);
+      document.getElementById(id).addEventListener('change', renderNews);
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      document.getElementById('sourceSelect').value = 'ALL';
+      document.getElementById('keywordInput').value = '';
+      document.getElementById('watchlistInput').value = 'EUR/USD,USD/JPY,纳斯达克,黄金,比特币';
+      document.getElementById('excludeInput').value = '';
+      expandedRowId = null;
+      renderNews();
+    });
+
+    renderNews();
+    updateRealPrices();
+    setInterval(updateRealPrices, 60000);
+  </script>
+</body>
+</html>

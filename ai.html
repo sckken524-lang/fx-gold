@@ -34,10 +34,10 @@
     .dark .term-input, .dark .term-select { border-color: #334155; background-color: #0f172a; color: #f1f5f9; }
     .src-vantage { color: #3b49df; } .src-forexcom { color: #1d4ed8; } .src-equiti { color: #c2410c; }
     .src-litefinance { color: #0369a1; } .src-nasdaq { color: #dc2626; } .src-kitco { color: #0f766e; }
-    .src-admirals { color: #15803d; } .src-investing { color: #7e22ce; } .src-coindesk { color: #f97316; } .src-rss { color: #6b7280; }
+    .src-admirals { color: #15803d; } .src-investing { color: #7e22ce; } .src-coindesk { color: #f97316; }
     .dark .src-vantage { color: #818cf8; } .dark .src-forexcom { color: #60a5fa; } .dark .src-equiti { color: #fb923c; }
     .dark .src-litefinance { color: #38bdf8; } .dark .src-nasdaq { color: #f87171; } .dark .src-kitco { color: #2dd4bf; }
-    .dark .src-admirals { color: #4ade80; } .dark .src-investing { color: #c084fc; } .dark .src-coindesk { color: #fb923c; } .dark .src-rss { color: #9ca3af; }
+    .dark .src-admirals { color: #4ade80; } .dark .src-investing { color: #c084fc; } .dark .src-coindesk { color: #fb923c; }
     .dark .feed-table td { color: #e2e8f0; }
     .dark .feed-row .title-cell { color: #f1f5f9; }
     .dark .detail-row td { color: #cbd5e1; }
@@ -131,7 +131,6 @@
             <option value="Admirals">Admirals</option>
             <option value="Investing.com">Investing.com</option>
             <option value="CoinDesk">CoinDesk</option>
-            <option value="RSS">RSS</option>
           </select>
         </div>
         <div class="flex items-center gap-1.5 flex-1 min-w-[200px]">
@@ -163,7 +162,7 @@
   </div>
 
   <script>
-    // 兜底快讯（当自动拉取失败时显示）
+    // 永久兜底快讯
     const FALLBACK_NEWS = [
       { id:1, time:'12-18', source:'Vantage', sourceClass:'src-vantage', title:'欧央行官员 Emmanuel Moulin 表示在年内三次加息后利率仍“非常温和”', meaning:'直接决定欧美利差叙事与美元指数短线方向。', url:'https://www.vantagemarkets.com', tags:['EUR/USD','欧元','欧央行'] },
       { id:2, time:'12-18', source:'FOREX.com', sourceClass:'src-forexcom', title:'EUR/USD 欧央行升息 0.25% 至 2.75% 后的通胀评估与技术走势解析', meaning:'辅助判断欧元/美元关键支撑与反弹空间。', url:'https://www.forex.com', tags:['EUR/USD','欧元'] },
@@ -179,6 +178,9 @@
     let expandedRowId = null;
 
     function renderNews() {
+      // 如果数据为空，强制还原兜底，防止0/0
+      if (!NEWS_DATA || NEWS_DATA.length === 0) NEWS_DATA = [...FALLBACK_NEWS];
+
       const sourceVal = document.getElementById('sourceSelect').value;
       const keywordVal = document.getElementById('keywordInput').value.trim().toLowerCase();
       const watchlistVal = document.getElementById('watchlistInput').value.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
@@ -231,15 +233,10 @@
       return result;
     }
 
-    // 自动拉快讯（CoinDesk免费接口，跨域友好）
+    // 安全自动拉快讯：失败绝不覆盖兜底
     async function updateNews() {
       const timeout = (ms) => new Promise((_, rej) => setTimeout(() => rej('timeout'), ms));
       try {
-        const res = await Promise.race([
-          fetch('https://api.coindesk.com/v1/bpi/currentprice.json'), // 仅用来测通（非新闻）
-          timeout(4000)
-        ]);
-        // CoinDesk 该接口只给价格，正式新闻我们用 CryptoCompare 免费接口
         const newsRes = await Promise.race([
           fetch('https://min-api.cryptocompare.com/data/v2/news/?lang=EN'),
           timeout(6000)
@@ -260,15 +257,19 @@
               tags: ['比特币','加密货币','BTC']
             };
           });
+          // 合并兜底，绝不空白
           NEWS_DATA = [...fresh, ...FALLBACK_NEWS.slice(0, 3)];
           renderNews();
         }
       } catch (e) {
-        console.log('自动快讯拉取失败，保留兜底新闻', e);
+        console.log('自动快讯拉取失败，保留兜底', e);
+        if (!NEWS_DATA || NEWS_DATA.length === 0) {
+          NEWS_DATA = [...FALLBACK_NEWS];
+          renderNews();
+        }
       }
     }
 
-    // 通过 allorigins 代理拉雅虎（解决跨域）
     async function fetchYahooProxy(ticker) {
       const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=1d&interval=1d`;
       const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(yUrl)}`;
@@ -295,4 +296,5 @@
           const chg = data.bitcoin.usd_24h_change.toFixed(2);
           const cls = chg >= 0 ? 'text-emerald-400' : 'text-rose-400';
           const el = document.getElementById('btc-val');
-          el.innerHTML 
+          el.innerHTML = `${price} <span class="text-xs ${cls}">${chg>=0?'+':''}${chg}%</span>`;
+          document.getElementById('btc-tren

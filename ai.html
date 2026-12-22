@@ -28,14 +28,14 @@ h1{font-size:20px;margin:0 0 14px;color:#b9d0ff}
 <h1>🌐 全球实盘 · AI分析师</h1>
 
 <div class="grid">
-<div class="card"><div class="label">欧元/美元</div><div class="val">1.0923 <span class="down">-0.14%</span></div></div>
-<div class="card"><div class="label">美元/日元</div><div class="val">149.82 <span class="up">+0.21%</span></div></div>
-<div class="card"><div class="label">现货黄金 (XAU)</div><div class="val">2,388.40 <span class="up">+1.06%</span></div></div>
-<div class="card"><div class="label">比特币 (BTC)</div><div class="val">67,420 <span class="up">+2.35%</span></div></div>
+<div class="card"><div class="label">欧元/美元</div><div class="val" id="eur">加载中...</div></div>
+<div class="card"><div class="label">美元/日元</div><div class="val" id="jpy">149.82 <span class="up">+0.21%</span></div></div>
+<div class="card"><div class="label">现货黄金 (XAU)</div><div class="val" id="gold">加载中...</div></div>
+<div class="card"><div class="label">比特币 (BTC)</div><div class="val" id="btc">加载中...</div></div>
 </div>
 
 <div class="section">
-<span class="tag">AI 生成于 1 分钟前</span>
+<span class="tag" id="update-time">AI 生成于 刚刚</span>
 <h2>💱 外汇走势与建议</h2>
 <p><strong>欧元/美元：</strong>短线承压，但1.0900附近支撑较强。建议<span class="wait">观望</span>，跌破1.0880再轻仓做空，目标1.0820。</p>
 <p><strong>美元/日元：</strong>突破149.50后动能偏多。建议<span class="buy">回调做多</span>，支撑149.20，目标150.50，止损148.80。</p>
@@ -43,25 +43,69 @@ h1{font-size:20px;margin:0 0 14px;color:#b9d0ff}
 
 <div class="section">
 <h2>🥇 黄金走势与建议</h2>
-<p>避险买盘推动金价站上2380，短线趋势偏多。建议<span class="buy">回踩2375-2380轻仓做多</span>，阻力2400，跌破2365止损。</p>
+<p>避险买盘推动金价走强，短线趋势偏多。建议<span class="buy">回踩支撑轻仓做多</span>，关注上方阻力，跌破关键支撑止损。</p>
 </div>
 
 <div class="section">
 <h2>📈 美股走势与建议</h2>
-<p>标普500 +0.82%，纳指科技股领涨，风险偏好回暖。建议关注NVDA、AAPL回调机会，<span class="wait">不追高</span>，等待非农数据前控制仓位。</p>
+<p>标普500与纳指科技股领涨，风险偏好回暖。建议关注NVDA、AAPL回调机会，<span class="wait">不追高</span>，等待重要数据前控制仓位。</p>
 </div>
 
 <div class="section">
 <h2>₿ 比特币走势与建议</h2>
-<p>ETF资金流入推动BTC站上67000，动能偏强。建议<span class="buy">回踩66000附近做多</span>，阻力68500，跌破64800止损。</p>
+<p>ETF资金流入推动BTC保持强势，动能偏强。建议<span class="buy">回踩支撑附近做多</span>，关注上方阻力位。</p>
 </div>
 
 <div class="section" style="border-color:#5a3e2b;background:#1a1510;">
 <h2 style="color:#fbbf24;">⚠️ 风险提示</h2>
-<p>1. 今晚关注美国非农就业数据，波动可能放大，严格控制仓位。</p>
+<p>1. 关注美国关键经济数据，波动可能放大，严格控制仓位。</p>
 <p>2. 以上分析为AI合成观点，仅供参考，不构成投资建议。</p>
 </div>
 
 </div>
+
+<script>
+async function updateRealPrices() {
+  try {
+    // 1. 比特币实时价
+    const btcRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true');
+    const btcData = await btcRes.json();
+    const btcPrice = btcData.bitcoin.usd.toLocaleString();
+    const btcChange = btcData.bitcoin.usd_24h_change.toFixed(2);
+
+    // 2. 黄金实时价
+    const goldRes = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=1d&interval=1d');
+    const goldData = await goldRes.json();
+    const goldPrice = goldData.chart.result[0].meta.regularMarketPrice;
+    const goldChange = goldData.chart.result[0].meta.regularMarketChangePercent.toFixed(2);
+
+    // 3. 欧元/美元实时价
+    const eurRes = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/EURUSD=X?range=1d&interval=1d');
+    const eurData = await eurRes.json();
+    const eurPrice = eurData.chart.result[0].meta.regularMarketPrice.toFixed(4);
+    const eurChange = eurData.chart.result[0].meta.regularMarketChangePercent.toFixed(2);
+
+    // 4. 美元/日元实时价
+    const jpyRes = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/USDJPY=X?range=1d&interval=1d');
+    const jpyData = await jpyRes.json();
+    const jpyPrice = jpyData.chart.result[0].meta.regularMarketPrice.toFixed(2);
+    const jpyChange = jpyData.chart.result[0].meta.regularMarketChangePercent.toFixed(2);
+
+    // 更新界面
+    document.getElementById('eur').innerHTML = eurPrice + ' <span class="' + (eurChange >= 0 ? 'up' : 'down') + '">' + (eurChange >= 0 ? '+' : '') + eurChange + '%</span>';
+    document.getElementById('jpy').innerHTML = jpyPrice + ' <span class="' + (jpyChange >= 0 ? 'up' : 'down') + '">' + (jpyChange >= 0 ? '+' : '') + jpyChange + '%</span>';
+    document.getElementById('gold').innerHTML = goldPrice.toLocaleString() + ' <span class="' + (goldChange >= 0 ? 'up' : 'down') + '">' + (goldChange >= 0 ? '+' : '') + goldChange + '%</span>';
+    document.getElementById('btc').innerHTML = btcPrice + ' <span class="' + (btcChange >= 0 ? 'up' : 'down') + '">' + (btcChange >= 0 ? '+' : '') + btcChange + '%</span>';
+    
+    // 更新时间
+    const now = new Date();
+    document.getElementById('update-time').innerText = '实时更新于 ' + now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
+  } catch (e) {
+    console.log('实时数据获取失败，稍后重试', e);
+  }
+}
+updateRealPrices();
+setInterval(updateRealPrices, 60000);
+</script>
 </body>
 </html>

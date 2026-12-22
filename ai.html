@@ -41,13 +41,44 @@
     .dark .feed-table td { color: #e2e8f0; }
     .dark .feed-row .title-cell { color: #f1f5f9; }
     .dark .detail-row td { color: #cbd5e1; }
+
+    /* LIVE 闪烁动画 */
+    .live-dot {
+      width: 10px; height: 10px; background: #22c55e; border-radius: 50%;
+      box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+      animation: pulse-green 1.5s infinite;
+    }
+    @keyframes pulse-green {
+      0% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7); }
+      70% { box-shadow: 0 0 0 10px rgba(34, 197, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(34, 197, 94, 0); }
+    }
+    .live-text {
+      font-weight: 700; letter-spacing: 0.5px;
+      color: #16a34a; animation: blink-text 1.2s infinite;
+    }
+    @keyframes blink-text {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    /* 数字跳动微动效 */
+    .price-flash {
+      animation: price-pop 0.45s ease;
+    }
+    @keyframes price-pop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.06); text-shadow: 0 0 8px rgba(56, 189, 248, 0.6); }
+      100% { transform: scale(1); }
+    }
+    .ticker-glow { text-shadow: 0 0 10px rgba(56, 189, 248, 0.35); }
   </style>
 </head>
 <body class="min-h-screen dark">
   <div class="max-w-6xl mx-auto px-2.5 sm:px-4 py-3 space-y-3">
     <header class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 shadow-sm">
       <div class="flex items-center gap-2.5">
-        <div class="w-2.5 h-2.5 rounded-full bg-emerald-500"></div>
+        <div class="live-dot"></div>
+        <span class="live-text text-xs font-mono">LIVE</span>
         <h1 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white tracking-tight">外汇 · 美股 · 黄金 专业级市场快讯终端</h1>
         <span id="live-time-badge" class="hidden sm:inline-block text-[11px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">实盘数据加载中...</span>
       </div>
@@ -59,27 +90,27 @@
     <section aria-label="实时市场走势看板" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 tabular-nums">
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
         <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>EUR/USD</span><span id="eur-chg" class="text-slate-400">实时</span></div>
-        <div id="eur-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">1.0699</div>
+        <div id="eur-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white ticker-glow">1.0699</div>
       </div>
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
         <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>USD/JPY</span><span id="jpy-chg" class="text-slate-400">实时</span></div>
-        <div id="jpy-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">161.69</div>
+        <div id="jpy-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white ticker-glow">161.69</div>
       </div>
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
         <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>现货黄金 XAU/USD</span><span class="text-amber-600 dark:text-amber-400">避险</span></div>
-        <div id="gold-val" class="mt-1 text-sm sm:text-base font-mono font-bold text-amber-700 dark:text-amber-400">$3,680</div>
+        <div id="gold-val" class="mt-1 text-sm sm:text-base font-mono font-bold text-amber-700 dark:text-amber-400 ticker-glow">$3,680</div>
       </div>
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
         <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>比特币 BTC</span><span id="btc-trend" class="font-mono font-bold">实时</span></div>
-        <div id="btc-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">45,498</div>
+        <div id="btc-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white ticker-glow">45,498</div>
       </div>
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
         <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>纳斯达克综合</span><span id="ixic-chg" class="font-mono text-emerald-700 dark:text-emerald-400 font-bold">实时</span></div>
-        <div id="ixic-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">24,420.18</div>
+        <div id="ixic-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white ticker-glow">24,420.18</div>
       </div>
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
         <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>标普500指数</span><span id="gspc-chg" class="font-mono text-emerald-700 dark:text-emerald-400 font-bold">实时</span></div>
-        <div id="gspc-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">7,196.60</div>
+        <div id="gspc-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white ticker-glow">7,196.60</div>
       </div>
     </section>
 
@@ -218,11 +249,21 @@
       return result;
     }
 
-    async function fetchYahoo(ticker) {
-      const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=1d&interval=1d`);
+    // 通过 allorigins 代理拉雅虎（解决跨域）
+    async function fetchYahooProxy(ticker) {
+      const yUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=1d&interval=1d`;
+      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(yUrl)}`;
+      const res = await fetch(proxyUrl);
       const data = await res.json();
       const meta = data.chart.result[0].meta;
       return { price: meta.regularMarketPrice, chg: meta.regularMarketChangePercent };
+    }
+
+    // 给更新后的数字加弹跳效果
+    function flashEl(el) {
+      el.classList.remove('price-flash');
+      void el.offsetWidth;
+      el.classList.add('price-flash');
     }
 
     async function updateRealPrices() {
@@ -235,58 +276,39 @@
           const price = data.bitcoin.usd.toLocaleString();
           const chg = data.bitcoin.usd_24h_change.toFixed(2);
           const cls = chg >= 0 ? 'text-emerald-400' : 'text-rose-400';
-          document.getElementById('btc-val').innerHTML = `${price} <span class="text-xs ${cls}">${chg>=0?'+':''}${chg}%</span>`;
+          const el = document.getElementById('btc-val');
+          el.innerHTML = `${price} <span class="text-xs ${cls}">${chg>=0?'+':''}${chg}%</span>`;
           document.getElementById('btc-trend').innerHTML = `<span class="${cls}">${chg>=0?'↑':'↓'} ${Math.abs(chg)}%</span>`;
+          flashEl(el);
         }
       } catch(e) {}
 
-      // 2. 外汇（用 open.er-api 算 EUR/USD、USD/JPY）
+      // 2. 外汇
       try {
         const res = await Promise.race([fetch('https://open.er-api.com/v6/latest/USD'), timeout(6000)]);
         const data = await res.json();
         if (data.rates) {
           const eur = (1 / data.rates.EUR).toFixed(4);
           const jpy = data.rates.JPY.toFixed(2);
-          document.getElementById('eur-val').innerText = eur;
-          document.getElementById('jpy-val').innerText = jpy;
+          const eurEl = document.getElementById('eur-val');
+          const jpyEl = document.getElementById('jpy-val');
+          eurEl.innerText = eur;
+          jpyEl.innerText = jpy;
           document.getElementById('eur-analysis-price').innerText = eur;
           document.getElementById('jpy-analysis-price').innerText = jpy;
+          flashEl(eurEl); flashEl(jpyEl);
         }
       } catch(e) {}
 
-      // 3. 黄金、纳指、标普用 Yahoo（逐个容错）
+      // 3. 黄金、纳指、标普 走代理
       try {
-        const g = await fetchYahoo('GC=F');
-        document.getElementById('gold-val').innerText = `$${g.price.toLocaleString()} (${g.chg.toFixed(2)}%)`;
+        const g = await fetchYahooProxy('GC=F');
+        const el = document.getElementById('gold-val');
+        el.innerText = `$${g.price.toLocaleString()} (${g.chg.toFixed(2)}%)`;
         document.getElementById('gold-analysis-price').innerText = `$${g.price.toLocaleString()}`;
+        flashEl(el);
       } catch(e) {}
       try {
-        const ixic = await fetchYahoo('^IXIC');
+        const ixic = await fetchYahooProxy('^IXIC');
         const cls = ixic.chg >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400';
-        document.getElementById('ixic-val').innerText = ixic.price.toLocaleString(undefined, {maximumFractionDigits:2});
-        document.getElementById('ixic-chg').innerHTML = `<span class="${cls}">${ixic.chg>=0?'+':''}${ixic.chg.toFixed(2)}%</span>`;
-      } catch(e) {}
-      try {
-        const gspc = await fetchYahoo('^GSPC');
-        const cls = gspc.chg >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400';
-        document.getElementById('gspc-val').innerText = gspc.price.toLocaleString(undefined, {maximumFractionDigits:2});
-        document.getElementById('gspc-chg').innerHTML = `<span class="${cls}">${gspc.chg>=0?'+':''}${gspc.chg.toFixed(2)}%</span>`;
-      } catch(e) {}
-
-      const now = new Date();
-      document.getElementById('live-time-badge').innerText = `更新 ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
-    }
-
-    document.getElementById('themeToggleBtn').addEventListener('click', () => {
-      document.body.classList.toggle('dark');
-      document.getElementById('themeToggleBtn').innerText = document.body.classList.contains('dark') ? '☀️ 浅色模式' : '🌙 深色模式';
-    });
-
-    ['sourceSelect','keywordInput','watchlistInput','excludeInput'].forEach(id => {
-      document.getElementById(id).addEventListener('input', renderNews);
-      document.getElementById(id).addEventListener('change', renderNews);
-    });
-    document.getElementById('resetBtn').addEventListener('click', () => {
-      document.getElementById('sourceSelect').value = 'ALL';
-      document.getElementById('keywordInput').value = '';
-      document.g
+        const el = document.getE

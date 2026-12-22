@@ -38,7 +38,6 @@
     .dark .src-vantage { color: #818cf8; } .dark .src-forexcom { color: #60a5fa; } .dark .src-equiti { color: #fb923c; }
     .dark .src-litefinance { color: #38bdf8; } .dark .src-nasdaq { color: #f87171; } .dark .src-kitco { color: #2dd4bf; }
     .dark .src-admirals { color: #4ade80; } .dark .src-investing { color: #c084fc; }
-    /* 强制让深色模式下表格正文文字可见 */
     .dark .feed-table td { color: #e2e8f0; }
     .dark .feed-row .title-cell { color: #f1f5f9; }
     .dark .detail-row td { color: #cbd5e1; }
@@ -59,12 +58,12 @@
 
     <section aria-label="实时市场走势看板" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 tabular-nums">
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
-        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>EUR/USD</span><span class="text-rose-600 dark:text-rose-400">实时</span></div>
-        <div id="eur-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">1.0710</div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>EUR/USD</span><span id="eur-chg" class="text-slate-400">实时</span></div>
+        <div id="eur-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">1.0699</div>
       </div>
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
-        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>USD/JPY</span><span class="text-amber-700 dark:text-amber-400">实时</span></div>
-        <div id="jpy-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">161.05</div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>USD/JPY</span><span id="jpy-chg" class="text-slate-400">实时</span></div>
+        <div id="jpy-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">161.69</div>
       </div>
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
         <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>现货黄金 XAU/USD</span><span class="text-amber-600 dark:text-amber-400">避险</span></div>
@@ -75,12 +74,12 @@
         <div id="btc-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">45,498</div>
       </div>
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
-        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>纳斯达克综合</span><span class="font-mono text-emerald-700 dark:text-emerald-400 font-bold">+4.14%</span></div>
-        <div class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">24,420.18</div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>纳斯达克综合</span><span id="ixic-chg" class="font-mono text-emerald-700 dark:text-emerald-400 font-bold">实时</span></div>
+        <div id="ixic-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">24,420.18</div>
       </div>
       <div class="bg-white dark:bg-slate-900 border border-[#cfd6e0] dark:border-slate-700 rounded-md p-2.5 shadow-sm">
-        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>标普500指数</span><span class="font-mono text-emerald-700 dark:text-emerald-400 font-bold">+3.19%</span></div>
-        <div class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">7,196.60</div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-semibold"><span>标普500指数</span><span id="gspc-chg" class="font-mono text-emerald-700 dark:text-emerald-400 font-bold">实时</span></div>
+        <div id="gspc-val" class="mt-1 text-base font-mono font-bold text-slate-900 dark:text-white">7,196.60</div>
       </div>
     </section>
 
@@ -219,8 +218,16 @@
       return result;
     }
 
+    async function fetchYahoo(ticker) {
+      const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(ticker)}?range=1d&interval=1d`);
+      const data = await res.json();
+      const meta = data.chart.result[0].meta;
+      return { price: meta.regularMarketPrice, chg: meta.regularMarketChangePercent };
+    }
+
     async function updateRealPrices() {
       const timeout = (ms) => new Promise((_, rej) => setTimeout(() => rej('timeout'), ms));
+      // 1. BTC
       try {
         const res = await Promise.race([fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true'), timeout(6000)]);
         const data = await res.json();
@@ -232,6 +239,8 @@
           document.getElementById('btc-trend').innerHTML = `<span class="${cls}">${chg>=0?'↑':'↓'} ${Math.abs(chg)}%</span>`;
         }
       } catch(e) {}
+
+      // 2. 外汇（用 open.er-api 算 EUR/USD、USD/JPY）
       try {
         const res = await Promise.race([fetch('https://open.er-api.com/v6/latest/USD'), timeout(6000)]);
         const data = await res.json();
@@ -244,14 +253,26 @@
           document.getElementById('jpy-analysis-price').innerText = jpy;
         }
       } catch(e) {}
+
+      // 3. 黄金、纳指、标普用 Yahoo（逐个容错）
       try {
-        const res = await Promise.race([fetch('https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=1d&interval=1d'), timeout(6000)]);
-        const data = await res.json();
-        const p = data.chart.result[0].meta.regularMarketPrice;
-        const pct = data.chart.result[0].meta.regularMarketChangePercent.toFixed(2);
-        document.getElementById('gold-val').innerText = `$${p.toLocaleString()} (${pct}%)`;
-        document.getElementById('gold-analysis-price').innerText = `$${p.toLocaleString()}`;
+        const g = await fetchYahoo('GC=F');
+        document.getElementById('gold-val').innerText = `$${g.price.toLocaleString()} (${g.chg.toFixed(2)}%)`;
+        document.getElementById('gold-analysis-price').innerText = `$${g.price.toLocaleString()}`;
       } catch(e) {}
+      try {
+        const ixic = await fetchYahoo('^IXIC');
+        const cls = ixic.chg >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400';
+        document.getElementById('ixic-val').innerText = ixic.price.toLocaleString(undefined, {maximumFractionDigits:2});
+        document.getElementById('ixic-chg').innerHTML = `<span class="${cls}">${ixic.chg>=0?'+':''}${ixic.chg.toFixed(2)}%</span>`;
+      } catch(e) {}
+      try {
+        const gspc = await fetchYahoo('^GSPC');
+        const cls = gspc.chg >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400';
+        document.getElementById('gspc-val').innerText = gspc.price.toLocaleString(undefined, {maximumFractionDigits:2});
+        document.getElementById('gspc-chg').innerHTML = `<span class="${cls}">${gspc.chg>=0?'+':''}${gspc.chg.toFixed(2)}%</span>`;
+      } catch(e) {}
+
       const now = new Date();
       document.getElementById('live-time-badge').innerText = `更新 ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
     }
@@ -268,15 +289,4 @@
     document.getElementById('resetBtn').addEventListener('click', () => {
       document.getElementById('sourceSelect').value = 'ALL';
       document.getElementById('keywordInput').value = '';
-      document.getElementById('watchlistInput').value = 'EUR/USD,USD/JPY,纳斯达克,黄金,比特币';
-      document.getElementById('excludeInput').value = '';
-      expandedRowId = null;
-      renderNews();
-    });
-
-    renderNews();
-    updateRealPrices();
-    setInterval(updateRealPrices, 60000);
-  </script>
-</body>
-</html>
+      document.g

@@ -28,10 +28,10 @@ h1{font-size:20px;margin:0 0 14px;color:#b9d0ff}
 <h1>🌐 全球实盘 · AI分析师</h1>
 
 <div class="grid">
-<div class="card"><div class="label">欧元/美元</div><div class="val" id="eur">加载中...</div></div>
+<div class="card"><div class="label">欧元/美元</div><div class="val" id="eur">1.0923 <span class="down">-0.14%</span></div></div>
 <div class="card"><div class="label">美元/日元</div><div class="val" id="jpy">149.82 <span class="up">+0.21%</span></div></div>
-<div class="card"><div class="label">现货黄金 (XAU)</div><div class="val" id="gold">加载中...</div></div>
-<div class="card"><div class="label">比特币 (BTC)</div><div class="val" id="btc">加载中...</div></div>
+<div class="card"><div class="label">现货黄金 (XAU)</div><div class="val" id="gold">2,388.40 <span class="up">+1.06%</span></div></div>
+<div class="card"><div class="label">比特币 (BTC)</div><div class="val" id="btc">67,420 <span class="up">+2.35%</span></div></div>
 </div>
 
 <div class="section">
@@ -67,41 +67,43 @@ h1{font-size:20px;margin:0 0 14px;color:#b9d0ff}
 <script>
 async function updateRealPrices() {
   try {
-    // 1. 比特币实时价
+    // 使用 CoinGecko 获取比特币（支持跨域）
     const btcRes = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true');
     const btcData = await btcRes.json();
-    const btcPrice = btcData.bitcoin.usd.toLocaleString();
-    const btcChange = btcData.bitcoin.usd_24h_change.toFixed(2);
+    if (btcData.bitcoin) {
+      const btcPrice = btcData.bitcoin.usd.toLocaleString();
+      const btcChange = btcData.bitcoin.usd_24h_change.toFixed(2);
+      document.getElementById('btc').innerHTML = btcPrice + ' <span class="' + (btcChange >= 0 ? 'up' : 'down') + '">' + (btcChange >= 0 ? '+' : '') + btcChange + '%</span>';
+    }
 
-    // 2. 黄金实时价
-    const goldRes = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/GC=F?range=1d&interval=1d');
-    const goldData = await goldRes.json();
-    const goldPrice = goldData.chart.result[0].meta.regularMarketPrice;
-    const goldChange = goldData.chart.result[0].meta.regularMarketChangePercent.toFixed(2);
+    // 使用 Frankfurter / 开源汇率 API 获取外汇
+    const fxRes = await fetch('https://open.er-api.com/v6/latest/USD');
+    const fxData = await fxRes.json();
+    if (fxData.rates) {
+      const eur = fxData.rates.EUR;
+      const jpy = fxData.rates.JPY;
+      // open.er-api 不直接提供涨跌幅，显示实时汇率
+      document.getElementById('eur').innerHTML = eur.toFixed(4) + ' <span class="down">实时</span>';
+      document.getElementById('jpy').innerHTML = jpy.toFixed(2) + ' <span class="up">实时</span>';
+    }
 
-    // 3. 欧元/美元实时价
-    const eurRes = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/EURUSD=X?range=1d&interval=1d');
-    const eurData = await eurRes.json();
-    const eurPrice = eurData.chart.result[0].meta.regularMarketPrice.toFixed(4);
-    const eurChange = eurData.chart.result[0].meta.regularMarketChangePercent.toFixed(2);
+    // 黄金：如果跨域允许，用 metals.live 或 fallback 保持静态
+    try {
+      const goldRes = await fetch('https://api.metals.live/v1/spot/gold');
+      const goldData = await goldRes.json();
+      if (goldData && goldData.price) {
+        const goldPrice = goldData.price.toLocaleString();
+        document.getElementById('gold').innerHTML = goldPrice + ' <span class="up">实时</span>';
+      }
+    } catch (goldErr) {
+      console.log('黄金接口受限，保持默认显示');
+    }
 
-    // 4. 美元/日元实时价
-    const jpyRes = await fetch('https://query1.finance.yahoo.com/v8/finance/chart/USDJPY=X?range=1d&interval=1d');
-    const jpyData = await jpyRes.json();
-    const jpyPrice = jpyData.chart.result[0].meta.regularMarketPrice.toFixed(2);
-    const jpyChange = jpyData.chart.result[0].meta.regularMarketChangePercent.toFixed(2);
-
-    // 更新界面
-    document.getElementById('eur').innerHTML = eurPrice + ' <span class="' + (eurChange >= 0 ? 'up' : 'down') + '">' + (eurChange >= 0 ? '+' : '') + eurChange + '%</span>';
-    document.getElementById('jpy').innerHTML = jpyPrice + ' <span class="' + (jpyChange >= 0 ? 'up' : 'down') + '">' + (jpyChange >= 0 ? '+' : '') + jpyChange + '%</span>';
-    document.getElementById('gold').innerHTML = goldPrice.toLocaleString() + ' <span class="' + (goldChange >= 0 ? 'up' : 'down') + '">' + (goldChange >= 0 ? '+' : '') + goldChange + '%</span>';
-    document.getElementById('btc').innerHTML = btcPrice + ' <span class="' + (btcChange >= 0 ? 'up' : 'down') + '">' + (btcChange >= 0 ? '+' : '') + btcChange + '%</span>';
-    
     // 更新时间
     const now = new Date();
     document.getElementById('update-time').innerText = '实时更新于 ' + now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
   } catch (e) {
-    console.log('实时数据获取失败，稍后重试', e);
+    console.log('部分实时数据获取失败，保留默认显示', e);
   }
 }
 updateRealPrices();

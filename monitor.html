@@ -36,7 +36,6 @@
     .feed-row { background:#0f172a; cursor:pointer; }
     .monitor-item { display:flex; justify-content:space-between; padding:6px 10px; border-bottom:1px solid #1f2c46; font-size:12px; }
     .status-ok { color:#6fcf97; } .status-fail { color:#f87171; }
-    .price-flash { animation:pop .45s ease; } @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.06);text-shadow:0 0 8px rgba(56,189,248,.6)} 100%{transform:scale(1)} }
     mark.kw { background:#ca8a04; color:#fff; padding:0 3px; border-radius:2px; }
     .progress-bar { height:10px; background:#1e293b; border-radius:10px; overflow:hidden; margin:4px 0; }
     .progress-fill { height:100%; background:linear-gradient(90deg,#3b82f6,#22c55e); }
@@ -45,20 +44,19 @@
 </head>
 <body>
 <div style="max-width:800px;margin:auto;">
-
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
     <h1 style="font-size:16px;"><span class="live-dot"></span><span class="live-text">LIVE</span> 全球实盘 · 专业选股 & AI 监控中心</h1>
     <span id="updateTime" style="font-size:11px;color:#8f9eb9;">--:--</span>
   </div>
 
-  <!-- 系统监控中心 -->
+  <!-- 系统监控 -->
   <div class="section">
     <h2>🖥️ 系统监控中心</h2>
     <div id="monitorList">
       <div class="monitor-item"><span>外汇接口 (open.er-api)</span><span id="m-fx" class="status-ok">待检测</span></div>
       <div class="monitor-item"><span>比特币接口 (CoinGecko)</span><span id="m-btc" class="status-ok">待检测</span></div>
       <div class="monitor-item"><span>黄金接口 (gold-api)</span><span id="m-gold" class="status-ok">待检测</span></div>
-      <div class="monitor-item"><span>新闻接口 (RSS2JSON + 翻译)</span><span id="m-news" class="status-ok">待检测</span></div>
+      <div class="monitor-item"><span>新闻接口 (RSS2JSON)</span><span id="m-news" class="status-ok">待检测</span></div>
       <div class="monitor-item"><span>页面运行状态</span><span class="status-ok">正常运行</span></div>
     </div>
     <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
@@ -67,7 +65,7 @@
     </div>
   </div>
 
-  <!-- 市场宽度与情绪 -->
+  <!-- 市场情绪 -->
   <div class="section">
     <h2>🌡️ 市场宽度与情绪</h2>
     <div class="grid3">
@@ -79,27 +77,27 @@
     <div style="font-size:11px;color:#8f9eb9;">情绪偏多：可适度增加仓位；情绪极热：注意止盈保护。</div>
   </div>
 
-  <!-- 行业组相对强度排名 -->
+  <!-- 行业排名 -->
   <div class="section">
     <h2>🏭 行业组 RS 排名 (IBD 风格)</h2>
     <div id="sectorRank" style="font-size:12px;"></div>
   </div>
 
-  <!-- 实时行情看板 -->
+  <!-- 实时行情 -->
   <div class="grid2">
-    <div class="card"><div class="label">EUR/USD</div><div id="fx-eur" class="val">加载中...</div></div>
-    <div class="card"><div class="label">USD/JPY</div><div id="fx-jpy" class="val">加载中...</div></div>
-    <div class="card"><div class="label">现货黄金 XAU</div><div id="gold" class="val">加载中...</div></div>
-    <div class="card"><div class="label">比特币 BTC</div><div id="btc" class="val">加载中...</div></div>
+    <div class="card"><div class="label">EUR/USD</div><div id="fx-eur" class="val">1.0699</div></div>
+    <div class="card"><div class="label">USD/JPY</div><div id="fx-jpy" class="val">161.69</div></div>
+    <div class="card"><div class="label">现货黄金 XAU</div><div id="gold" class="val">$3,680</div></div>
+    <div class="card"><div class="label">比特币 BTC</div><div id="btc" class="val">45,193</div></div>
   </div>
 
-  <!-- AI 动态综合建议 -->
+  <!-- 动态AI建议 -->
   <div class="section">
     <h2>🤖 AI 综合投资建议（动态生成）</h2>
     <div id="aiDynamic" style="font-size:13px;line-height:1.7;color:#cbd5e9;">正在根据实时行情生成建议...</div>
   </div>
 
-  <!-- 多市场选股器 -->
+  <!-- 选股器 -->
   <div class="section">
     <h2>📈 专业多市场选股筛选器 <span class="badge badge-yellow">今日精选Top3 ⭐</span></h2>
     <div style="margin-bottom:10px;" id="marketTabs">
@@ -131,11 +129,10 @@
       <tbody id="newsBody"></tbody>
     </table>
   </div>
-
 </div>
 
 <script>
-  // ===== 选股数据（含更多字段） =====
+  // ========= 数据 =========
   const STOCK_DATA = {
     US: [
       {code:'NVDA',name:'NVIDIA',rs:96,pattern:'HTF',industry:'半导体',support:120,resistance:140,volRatio:1.8,ma20:5.2,stop:115,target:155,note:'AI算力龙头，回踩支撑轻仓多。'},
@@ -168,7 +165,6 @@
     ]
   };
 
-  // ===== 行业 RS =====
   const SECTOR_RS = [
     {name:'半导体',rs:95},{name:'软件',rs:90},{name:'互联网',rs:88},{name:'医疗',rs:82},
     {name:'银行',rs:80},{name:'能源',rs:75},{name:'消费电子',rs:72},{name:'电动车',rs:68}
@@ -176,6 +172,7 @@
 
   let currentMarket = 'US', expandedCode = null;
 
+  // ========= 初始化渲染（先保证页面有内容）=========
   function switchMarket(m, el) {
     currentMarket = m;
     document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
@@ -228,7 +225,7 @@
 
   function toggleDetail(code){ expandedCode = expandedCode===code?null:code; renderStocks(); }
 
-  // ===== 新闻 =====
+  // 新闻
   let NEWS = [];
   let currentNewsKw = '';
   function todayStr() { const d = new Date(); return `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
@@ -245,13 +242,11 @@
       {time:t,source:'Admirals',title:'比特币 ETF 资金流入推动 BTC 保持强势'}
     ];
   }
-
   function highlightKw(text, kw) {
     if(!kw) return text;
     const re = new RegExp(`(${kw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
     return text.replace(re, '<mark class="kw">$1</mark>');
   }
-
   function renderNews(){
     currentNewsKw = document.getElementById('newsKw').value.toLowerCase();
     const list = NEWS.filter(n=>(n.title+n.source).toLowerCase().includes(currentNewsKw));
@@ -259,6 +254,90 @@
       <tr class="feed-row"><td>${n.time}</td><td>${n.source}</td><td>${highlightKw(n.title, currentNewsKw)}</td></tr>
     `).join('');
     document.getElementById('newsStatus').innerText = `显示 ${list.length} 条`;
+  }
+
+  // 行业排名
+  function renderSectorRank() {
+    document.getElementById('sectorRank').innerHTML = SECTOR_RS.map((s,i)=>`
+      <div style="display:flex;align-items:center;margin-bottom:4px;">
+        <span style="width:18px;color:#8f9eb9;">${i+1}</span>
+        <span style="width:70px;">${s.name}</span>
+        <div class="progress-bar" style="flex:1;margin:0 6px;"><div class="progress-fill" style="width:${s.rs}%;"></div></div>
+        <span style="width:28px;text-align:right;font-family:monospace;">${s.rs}</span>
+      </div>
+    `).join('');
+  }
+
+  // 情绪
+  function updateSentiment(btcChg) {
+    const fgi = Math.min(95, Math.max(10, Math.round(50 + (btcChg||0)*5 + Math.random()*8)));
+    document.getElementById('fgi').innerText = fgi;
+    document.getElementById('fgiBar').style.width = fgi + '%';
+    const adv = (Math.round(1.2 + (fgi/100)*2.0)).toFixed(1);
+    document.getElementById('advdec').innerText = adv + ' : 1';
+    const exp = Math.min(100, Math.round(30 + fgi*0.65));
+    document.getElementById('exposure').innerText = exp + '%';
+  }
+
+  function updateAiAdvice(btcChg) {
+    const chg = btcChg || 0;
+    let bias = '震荡';
+    if(chg > 2) bias = '偏多';
+    else if(chg < -2) bias = '偏空';
+    const suggestion = bias === '偏多' ? '可适度加仓科技股与加密资产，设置移动止损保护利润。' :
+                       bias === '偏空' ? '控制仓位，关注黄金与美元避险，避免追高。' :
+                       '轻仓观望，等待明确突破信号再介入。';
+    document.getElementById('aiDynamic').innerHTML = `
+      <p><strong>当前市场情绪：</strong>${bias}（比特币24h涨跌 ${chg>=0?'+':''}${chg.toFixed(2)}%）</p>
+      <p><strong>仓位建议：</strong>${suggestion}</p>
+      <p><strong>重点板块：</strong>半导体、软件、互联网 RS 排名领先。</p>
+    `;
+  }
+
+  function setStatus(id, ok){
+    const el = document.getElementById(id);
+    if(!el) return;
+    el.className = ok?'status-ok':'status-fail';
+    el.innerText = ok?'连接正常':'连接失败';
+  }
+
+  // 行情抓取（带容错，失败保留旧值）
+  async function updatePrices(){
+    let btcChg = 0;
+    try {
+      const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true');
+      const d = await r.json();
+      if(d.bitcoin){
+        btcChg = d.bitcoin.usd_24h_change;
+        document.getElementById('btc').innerHTML = d.bitcoin.usd.toLocaleString() + ` <span class="${btcChg>=0?'up':'down'}">${btcChg>=0?'+':''}${btcChg.toFixed(2)}%</span>`;
+        setStatus('m-btc', true);
+      } else setStatus('m-btc', false);
+    } catch(e){ setStatus('m-btc', false); }
+
+    try {
+      const r = await fetch('https://open.er-api.com/v6/latest/USD');
+      const d = await r.json();
+      if(d.rates){
+        document.getElementById('fx-eur').innerText = (1/d.rates.EUR).toFixed(4);
+        document.getElementById('fx-jpy').innerText = d.rates.JPY.toFixed(2);
+        setStatus('m-fx', true);
+      } else setStatus('m-fx', false);
+    } catch(e){ setStatus('m-fx', false); }
+
+    try {
+      const r = await fetch('https://api.gold-api.com/price/XAU');
+      const d = await r.json();
+      if(d && d.price) {
+        document.getElementById('gold').innerText = '$' + d.price.toLocaleString();
+        setStatus('m-gold', true);
+      } else throw new Error();
+    } catch(e){ setStatus('m-gold', false); }
+
+    updateSentiment(btcChg);
+    updateAiAdvice(btcChg);
+
+    const now = new Date();
+    document.getElementById('updateTime').innerText = `更新 ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
   }
 
   async function translateToChinese(text) {
@@ -277,84 +356,4 @@
       const data = await res.json();
       if(data && data.items && data.items.length > 0) {
         const items = data.items.slice(0, 10);
-        NEWS = items.map(item => {
-          const d = new Date(item.pubDate);
-          const t = `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-          return { time: t, source: 'Yahoo', title: item.title };
-        });
-        setStatus('m-news', true);
-        renderNews();
-        for (let i = 0; i < NEWS.length; i++) {
-          if (!/[\u4e00-\u9fa5]/.test(NEWS[i].title)) {
-            const zh = await translateToChinese(NEWS[i].title);
-            if (zh) NEWS[i].title = zh;
-            renderNews();
-            await new Promise(r => setTimeout(r, 300));
-          }
-        }
-        return;
-      }
-    } catch(e) {}
-    NEWS = fallbackNews();
-    setStatus('m-news', false);
-    renderNews();
-  }
-
-  function setStatus(id, ok){
-    const el = document.getElementById(id);
-    if(!el) return;
-    el.className = ok?'status-ok':'status-fail';
-    el.innerText = ok?'连接正常':'连接失败';
-  }
-
-  // ===== 行业排名渲染 =====
-  function renderSectorRank() {
-    document.getElementById('sectorRank').innerHTML = SECTOR_RS.map((s,i)=>`
-      <div style="display:flex;align-items:center;margin-bottom:4px;">
-        <span style="width:18px;color:#8f9eb9;">${i+1}</span>
-        <span style="width:70px;">${s.name}</span>
-        <div class="progress-bar" style="flex:1;margin:0 6px;"><div class="progress-fill" style="width:${s.rs}%;"></div></div>
-        <span style="width:28px;text-align:right;font-family:monospace;">${s.rs}</span>
-      </div>
-    `).join('');
-  }
-
-  // ===== 市场情绪 =====
-  function updateSentiment(btcChg) {
-    const fgi = Math.min(95, Math.max(10, Math.round(50 + (btcChg||0)*5 + Math.random()*8)));
-    document.getElementById('fgi').innerText = fgi;
-    document.getElementById('fgiBar').style.width = fgi + '%';
-    const adv = (Math.round(1.2 + (fgi/100)*2.0)).toFixed(1);
-    document.getElementById('advdec').innerText = adv + ' : 1';
-    const exp = Math.min(100, Math.round(30 + fgi*0.65));
-    document.getElementById('exposure').innerText = exp + '%';
-  }
-
-  // ===== 动态AI建议 =====
-  function updateAiAdvice(btcChg) {
-    const chg = btcChg || 0;
-    let bias = '震荡';
-    if(chg > 2) bias = '偏多';
-    else if(chg < -2) bias = '偏空';
-    const suggestion = bias === '偏多' ? '可适度加仓科技股与加密资产，设置移动止损保护利润。' :
-                       bias === '偏空' ? '控制仓位，关注黄金与美元避险，避免追高。' :
-                       '轻仓观望，等待明确突破信号再介入。';
-    document.getElementById('aiDynamic').innerHTML = `
-      <p><strong>当前市场情绪：</strong>${bias}（比特币24h涨跌 ${chg>=0?'+':''}${chg.toFixed(2)}%）</p>
-      <p><strong>仓位建议：</strong>${suggestion}</p>
-      <p><strong>重点板块：</strong>半导体、软件、互联网 RS 排名领先。</p>
-    `;
-  }
-
-  // ===== 实时行情 =====
-  let countdown = 60, timer = null;
-  function manualRefresh() { updatePrices(); updateNews(); countdown = 60; }
-
-  async function updatePrices(){
-    let btcChg = 0;
-    try {
-      const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true');
-      const d = await r.json();
-      if(d.bitcoin){
-        btcChg = d.bitcoin.usd_24h_change;
-        document.getElementById('btc').innerHTML = d.bitcoin.usd.toLocaleString() + ` <span class="${btcChg>=0?'up':'down'}">${btcChg>
+        N

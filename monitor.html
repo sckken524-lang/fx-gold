@@ -40,25 +40,22 @@
 <body>
 <div style="max-width:750px;margin:auto;">
 
-  <!-- 顶部 LIVE -->
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
     <h1 style="font-size:16px;"><span class="live-dot"></span><span class="live-text">LIVE</span> 全球实盘 · 选股 & AI 监控中心</h1>
     <span id="updateTime" style="font-size:11px;color:#8f9eb9;">--:--</span>
   </div>
 
-  <!-- 系统监控中心 -->
   <div class="section">
     <h2>🖥️ 系统监控中心</h2>
     <div id="monitorList">
       <div class="monitor-item"><span>外汇接口 (open.er-api)</span><span id="m-fx" class="status-ok">待检测</span></div>
       <div class="monitor-item"><span>比特币接口 (CoinGecko)</span><span id="m-btc" class="status-ok">待检测</span></div>
-      <div class="monitor-item"><span>黄金/美股接口 (Stooq)</span><span id="m-yahoo" class="status-ok">待检测</span></div>
-      <div class="monitor-item"><span>新闻接口 (兜底模式)</span><span id="m-news" class="status-ok">稳定运行</span></div>
+      <div class="monitor-item"><span>黄金接口 (gold-api)</span><span id="m-gold" class="status-ok">待检测</span></div>
+      <div class="monitor-item"><span>新闻接口 (RSS2JSON)</span><span id="m-news" class="status-ok">待检测</span></div>
       <div class="monitor-item"><span>页面运行状态</span><span class="status-ok">正常运行</span></div>
     </div>
   </div>
 
-  <!-- 实时行情看板 -->
   <div class="grid2">
     <div class="card"><div class="label">EUR/USD</div><div id="fx-eur" class="val">加载中...</div></div>
     <div class="card"><div class="label">USD/JPY</div><div id="fx-jpy" class="val">加载中...</div></div>
@@ -66,7 +63,6 @@
     <div class="card"><div class="label">比特币 BTC</div><div id="btc" class="val">加载中...</div></div>
   </div>
 
-  <!-- AI 深度分析 -->
   <div class="section">
     <h2>🤖 AI 深度分析</h2>
     <p><strong>外汇：</strong>美元/日元受日本央行政策指引主导，若偏鸽易上探前高；欧元/美元关注 1.0750 支撑与 1.0850 阻力，短线观望或轻仓。</p>
@@ -75,7 +71,6 @@
     <p><strong>比特币：</strong>ETF 资金流入推动 BTC 保持强势，注意波动，回踩支撑做多。</p>
   </div>
 
-  <!-- 多市场选股器 -->
   <div class="section">
     <h2>📈 多市场选股筛选器</h2>
     <div style="margin-bottom:10px;" id="marketTabs">
@@ -95,7 +90,6 @@
     <div id="stockList"></div>
   </div>
 
-  <!-- 当天财经快讯 -->
   <div class="section">
     <h2>📰 当天财经快讯</h2>
     <input id="newsKw" placeholder="关键字筛选快讯..." oninput="renderNews()" />
@@ -179,16 +173,24 @@
 
   function toggleDetail(code){ expandedCode = expandedCode===code?null:code; renderStocks(); }
 
-  let NEWS = [
-    {time:'12-18',source:'Vantage',title:'欧央行官员表示年内三次加息后利率仍非常温和'},
-    {time:'12-18',source:'FOREX.com',title:'EUR/USD 欧央行升息 0.25% 后的通胀评估'},
-    {time:'12-18',source:'LiteFinance',title:'USD/JPY 波浪分析：关注 162.16 前高'},
-    {time:'12-18',source:'Equiti',title:'日本央行利率决议聚焦第三次加息'},
-    {time:'12-18',source:'Investing.com',title:'荷莫茲海峽避险，布伦特原油逼近$90'},
-    {time:'12-18',source:'Kitco',title:'现货黄金反弹至 $3,674–$3,702 区间'},
-    {time:'12-17',source:'Nasdaq',title:'纳斯达克周涨 +4.14%，科技股领涨'},
-    {time:'12-18',source:'Admirals',title:'比特币 ETF 资金流入推动 BTC 保持强势'}
-  ];
+  let NEWS = [];
+  function todayStr() {
+    const d = new Date();
+    return `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+  function fallbackNews() {
+    const t = todayStr();
+    return [
+      {time:t,source:'Vantage',title:'欧央行官员表示年内三次加息后利率仍非常温和'},
+      {time:t,source:'FOREX.com',title:'EUR/USD 欧央行升息 0.25% 后的通胀评估'},
+      {time:t,source:'LiteFinance',title:'USD/JPY 波浪分析：关注 162.16 前高'},
+      {time:t,source:'Equiti',title:'日本央行利率决议聚焦第三次加息'},
+      {time:t,source:'Investing.com',title:'荷莫茲海峽避险，布伦特原油逼近$90'},
+      {time:t,source:'Kitco',title:'现货黄金反弹至 $3,674–$3,702 区间'},
+      {time:t,source:'Nasdaq',title:'纳斯达克周涨 +4.14%，科技股领涨'},
+      {time:t,source:'Admirals',title:'比特币 ETF 资金流入推动 BTC 保持强势'}
+    ];
+  }
 
   function renderNews(){
     const kw = document.getElementById('newsKw').value.toLowerCase();
@@ -199,8 +201,32 @@
     document.getElementById('newsStatus').innerText = `显示 ${list.length} 条`;
   }
 
+  async function updateNews() {
+    // 用 RSS2JSON 拉取 Yahoo Finance 最新财经 RSS
+    try {
+      const rssUrl = 'https://feeds.finance.yahoo.com/rss/2.0/headline?s=^GSPC,GC=F,BTC-USD&region=US&lang=en-US';
+      const res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rssUrl));
+      const data = await res.json();
+      if(data && data.items && data.items.length > 0) {
+        NEWS = data.items.slice(0, 10).map(item => {
+          const d = new Date(item.pubDate);
+          const t = `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+          return { time: t, source: 'Yahoo Finance', title: item.title };
+        });
+        setStatus('m-news', true);
+        renderNews();
+        return;
+      }
+    } catch(e) {}
+    // 如果失败，使用今日日期的兜底新闻
+    NEWS = fallbackNews();
+    setStatus('m-news', false);
+    renderNews();
+  }
+
   function setStatus(id, ok){
     const el = document.getElementById(id);
+    if(!el) return;
     el.className = ok?'status-ok':'status-fail';
     el.innerText = ok?'连接正常':'连接失败';
   }
@@ -228,35 +254,30 @@
       } else setStatus('m-fx', false);
     } catch(e){ setStatus('m-fx', false); }
 
-    // 黄金 (Stooq 免费接口，支持跨域)
+    // 黄金 (gold-api)
     try {
-      const r = await fetch('https://stooq.com/q/l/?s=xauusd&f=sd2t2ohlcv&h&e=csv');
-      const text = await r.text();
-      const lines = text.trim().split('\n');
-      if(lines.length >= 2) {
-        const parts = lines[1].split(',');
-        const close = parseFloat(parts[6]); // Close 价格
-        if(!isNaN(close)) {
-          document.getElementById('gold').innerText = '$' + close.toLocaleString();
-          setStatus('m-yahoo', true);
-        } else throw new Error('parse fail');
-      } else throw new Error('no data');
-    } catch(e){ 
+      const r = await fetch('https://api.gold-api.com/price/XAU');
+      const d = await r.json();
+      if(d && d.price) {
+        document.getElementById('gold').innerText = '$' + d.price.toLocaleString();
+        setStatus('m-gold', true);
+      } else throw new Error('no price');
+    } catch(e){
       document.getElementById('gold').innerText = '$3,680 (参考)';
-      setStatus('m-yahoo', false); 
+      setStatus('m-gold', false);
     }
-
-    // 新闻兜底状态（固定稳定）
-    setStatus('m-news', true);
 
     const now = new Date();
     document.getElementById('updateTime').innerText = `更新 ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
   }
 
   renderStocks();
+  NEWS = fallbackNews();
   renderNews();
   updatePrices();
+  updateNews();
   setInterval(updatePrices, 60000);
+  setInterval(updateNews, 300000); // 每5分钟拉一次新闻
 </script>
 </body>
 </html>

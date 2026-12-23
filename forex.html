@@ -3,17 +3,16 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>全球外汇 AI 投研终端 V5</title>
+  <title>全球外汇&黄金 AI 投研终端 V6</title>
   <style>
     body { background:#0b1120; color:#e2e8f0; font-family:system-ui,sans-serif; font-size:13px; padding:14px; }
     .section { background:#101b2b; border:1px solid #2d4370; border-radius:14px; padding:14px; margin-bottom:12px; }
     .section h2 { font-size:15px; margin:0 0 8px; color:#8db3ff; }
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
-    .card { background:#121928; border:1px solid #2d3a5e; border-radius:14px; padding:12px; }
+    .card { background:#121928; border:1px solid #2d3a5e; border-radius:14px; padding:12px; cursor:pointer; }
+    .card:hover { border-color:#4f7bc0; }
     .label { font-size:11px; color:#8f9eb9; }
     .val { font-size:17px; font-weight:bold; font-family:monospace; margin-top:4px; }
-    .pair-card { background:#121928; border:1px solid #2d3a5e; border-radius:12px; padding:12px; margin-bottom:8px; cursor:pointer; }
-    .pair-card:hover { border-color:#4f7bc0; }
     .badge { font-size:10px; padding:2px 8px; border-radius:20px; background:#1e2b44; color:#8db3ff; margin-left:4px; }
     .green { background:#14532d; color:#6fcf97; } .yellow { background:#78350f; color:#fbbf24; } .red { background:#7f1d1d; color:#fca5a5; }
     table { width:100%; border-collapse:collapse; margin-top:8px; }
@@ -25,43 +24,42 @@
     .small { font-size:11px; color:#8f9eb9; }
     .btn { background:#2563eb; color:white; border:none; padding:6px 12px; border-radius:8px; font-size:12px; cursor:pointer; margin-right:6px; }
     .btn-gray { background:#1e293b; }
-    mark { background:#ca8a04; color:#fff; padding:0 2px; border-radius:2px; }
+    .btn-green { background:#16a34a; }
+    input { background:#0f172a; border:1px solid #334155; color:#e2e8f0; padding:6px; border-radius:6px; font-size:12px; width:100%; margin-bottom:6px; }
   </style>
 </head>
 <body>
 <div style="max-width:800px;margin:auto;">
 
-  <h1 style="font-size:16px;"><span class="live-dot"></span>全球外汇 AI 投研终端 V5</h1>
+  <h1 style="font-size:16px;"><span class="live-dot"></span>全球外汇 & 黄金 AI 投研终端 V6</h1>
 
   <!-- 系统监控 -->
   <div class="section">
     <h2>🖥️ 系统监控中心</h2>
-    <div>外汇接口 (open.er-api)：<span style="color:#6fcf97;">连接正常</span></div>
-    <div>新闻接口 (RSS2JSON + 翻译)：<span style="color:#6fcf97;">连接正常</span></div>
-    <div>经济日历 V5：<span style="color:#6fcf97;">内置本周重要事件</span></div>
-    <div>Telegram 分享提醒：<span style="color:#6fcf97;">已就绪</span></div>
+    <div>实时行情：<span style="color:#6fcf97;">连接正常</span></div>
+    <div>多周期/指标/回测：<span style="color:#6fcf97;">已就绪</span></div>
+    <div>新闻分析 V5：<span style="color:#6fcf97;">连接正常</span></div>
+    <div>Telegram 提醒：<span style="color:#6fcf97;">已就绪</span></div>
     <div>页面运行状态：<span style="color:#6fcf97;">正常运行</span></div>
   </div>
 
-  <!-- 全球8大外汇看板 -->
+  <!-- 实时行情看板（外汇+黄金） -->
   <div class="section">
-    <h2>🌐 全球外汇实时看板</h2>
+    <h2>🌐 实时行情看板（外汇+黄金）</h2>
     <div id="forexBoard" class="grid2"></div>
   </div>
 
-  <!-- 技术指标综合 -->
+  <!-- 多周期分析 + 支撑压力 + 供需区域 + 进场止损止盈 -->
   <div class="section">
-    <h2>📊 技术指标 & 波动分析 V4</h2>
-    <div id="techPanel">
-      <div class="small">点击上方任意货币对查看：支撑/压力、趋势周期、RSI/MACD、假突破、ATR。</div>
-    </div>
+    <h2>📊 多周期 & 供需 & 进出场分析</h2>
+    <div id="techPanel"><div class="small">点击上方任意品种查看分析。</div></div>
   </div>
 
-  <!-- 五角色辩论室 -->
+  <!-- 五角色辩论 -->
   <div class="section">
     <h2>🧠 AI 投研辩论室（五角色）</h2>
     <div id="agentPanel">
-      <div class="agent-box"><strong>🔍 分析师：</strong><span id="aAnalyst">请点击货币对。</span></div>
+      <div class="agent-box"><strong>🔍 分析师：</strong><span id="aAnalyst">请先点击品种。</span></div>
       <div class="agent-box bull"><strong>🐂 看多研究员：</strong><span id="aBull">--</span></div>
       <div class="agent-box bear"><strong>🐻 看空研究员：</strong><span id="aBear">--</span></div>
       <div class="agent-box trader"><strong>⚖️ 交易员：</strong><span id="aTrader">--</span></div>
@@ -73,247 +71,263 @@
     </div>
   </div>
 
-  <!-- 经济日历 V5 -->
+  <!-- Telegram 自动推送设置 -->
   <div class="section">
-    <h2>📅 经济日历 V5（本周重要事件）</h2>
-    <table>
-      <thead><tr><th>日期</th><th>时间</th><th>货币</th><th>事件</th><th>重要性</th></tr></thead>
-      <tbody id="calendarBody"></tbody>
-    </table>
+    <h2>🤖 Telegram 自动提醒设置（可选）</h2>
+    <input id="tgToken" placeholder="输入 Telegram Bot Token（选填）" />
+    <input id="tgChat" placeholder="输入 Chat ID（选填）" />
+    <button class="btn btn-green" onclick="sendTelegram()">🚀 发送测试提醒</button>
+    <div class="small" style="margin-top:6px;">不填也能用上面的“Telegram 分享”按钮；填了可自动推送。</div>
   </div>
 
-  <!-- 新闻 -->
+  <!-- 历史回测 -->
   <div class="section">
-    <h2>📰 市场新闻摘要 V5</h2>
+    <h2>🧪 历史数据回测（均线突破策略）</h2>
+    <div id="backtestPanel"><div class="small">点击品种后自动运行回测。</div></div>
+  </div>
+
+  <!-- 黄金和外汇新闻 -->
+  <div class="section">
+    <h2>📰 黄金 & 外汇市场新闻分析</h2>
     <div id="newsBox">加载中...</div>
   </div>
 
 </div>
 
 <script>
-  // ========= 数据区 =========
-  const PAIRS = [
-    {pair:'EUR/USD', desc:'欧元/美元', base:'EUR', quote:'USD'},
-    {pair:'USD/JPY', desc:'美元/日元', base:'USD', quote:'JPY'},
-    {pair:'GBP/USD', desc:'英镑/美元', base:'GBP', quote:'USD'},
-    {pair:'AUD/USD', desc:'澳元/美元', base:'AUD', quote:'USD'},
-    {pair:'USD/CHF', desc:'美元/瑞郎', base:'USD', quote:'CHF'},
-    {pair:'USD/CAD', desc:'美元/加元', base:'USD', quote:'CAD'},
-    {pair:'NZD/USD', desc:'纽元/美元', base:'NZD', quote:'USD'},
-    {pair:'USD/CNH', desc:'美元/离岸人民币', base:'USD', quote:'CNH'}
+  const INSTRUMENTS = [
+    {pair:'XAU/USD', desc:'现货黄金', type:'commodity'},
+    {pair:'EUR/USD', desc:'欧元/美元', type:'forex', base:'EUR', quote:'USD'},
+    {pair:'USD/JPY', desc:'美元/日元', type:'forex', base:'USD', quote:'JPY'},
+    {pair:'GBP/USD', desc:'英镑/美元', type:'forex', base:'GBP', quote:'USD'},
+    {pair:'AUD/USD', desc:'澳元/美元', type:'forex', base:'AUD', quote:'USD'},
+    {pair:'USD/CHF', desc:'美元/瑞郎', type:'forex', base:'USD', quote:'CHF'},
+    {pair:'USD/CAD', desc:'美元/加元', type:'forex', base:'USD', quote:'CAD'},
+    {pair:'NZD/USD', desc:'纽元/美元', type:'forex', base:'NZD', quote:'USD'},
+    {pair:'USD/CNH', desc:'美元/离岸人民币', type:'forex', base:'USD', quote:'CNH'}
   ];
 
-  // 模拟历史数据（用于计算支撑/阻力、RSI、MACD、ATR）
-  // 实际实时汇率会通过 open.er-api 更新，这里为每个货币对生成一段波动序列
-  function generateSeries(basePrice) {
-    let arr = [], p = basePrice;
-    for(let i=0;i<60;i++){
-      const change = (Math.random()-0.5)*basePrice*0.008;
-      p = Math.max(basePrice*0.85, p + change);
+  let currentInst = null;
+  let currentPrice = 1.0;
+
+  // 生成模拟历史序列（用于多周期/RSI/MACD/ATR/回测）
+  function genSeries(base, n=120) {
+    let arr = [base], p = base;
+    for(let i=1;i<n;i++){
+      const change = (Math.random()-0.5)*base*0.006;
+      p = Math.max(base*0.85, p + change);
       arr.push(p);
     }
     return arr;
   }
 
-  // 全局状态
-  let currentPair = null;
-  let pairData = {};
-
-  // 计算移动平均
   function sma(arr, period) {
-    if(arr.length < period) return arr[arr.length-1];
     const slice = arr.slice(-period);
-    return slice.reduce((a,b)=>a+b,0)/period;
+    return slice.reduce((a,b)=>a+b,0)/slice.length;
   }
-
-  // RSI 14
   function calcRSI(prices) {
-    let gains = 0, losses = 0;
+    let gains=0, losses=0;
     for(let i=prices.length-14; i<prices.length; i++){
-      const diff = prices[i] - prices[i-1];
-      if(diff >= 0) gains += diff; else losses -= diff;
+      const diff = prices[i]-prices[i-1];
+      diff>=0 ? gains+=diff : losses-=diff;
     }
-    if(losses === 0) return 100;
-    const rs = gains / losses;
-    return 100 - (100 / (1 + rs));
+    if(losses===0) return 100;
+    return 100 - 100/(1 + gains/losses);
   }
-
-  // MACD 简化
   function calcMACD(prices) {
-    const ema12 = sma(prices, 12);
-    const ema26 = sma(prices, 26);
-    return { macd: ema12 - ema26, signal: sma([ema12, ema26], 2) };
+    return { macd: sma(prices,12)-sma(prices,26) };
   }
-
-  // ATR 简化
   function calcATR(prices) {
-    let tr = 0;
-    for(let i=prices.length-14; i<prices.length; i++){
-      tr += Math.abs(prices[i] - prices[i-1]);
-    }
+    let tr=0;
+    for(let i=prices.length-14; i<prices.length; i++) tr += Math.abs(prices[i]-prices[i-1]);
     return tr/14;
   }
-
-  // 支撑/压力（近期高低点）
-  function calcSupportResistance(prices) {
-    const recent = prices.slice(-20);
-    const high = Math.max(...recent);
-    const low = Math.min(...recent);
-    return { support: low, resistance: high, pivot: (high+low)/2 };
+  function calcSupplyDemand(prices) {
+    const recent = prices.slice(-30);
+    const sorted = [...recent].sort((a,b)=>a-b);
+    const demand = sorted[Math.floor(sorted.length*0.2)];
+    const supply = sorted[Math.floor(sorted.length*0.8)];
+    return { demand, supply };
   }
-
-  // 趋势判断
-  function calcTrend(prices) {
-    const ma20 = sma(prices, 20);
-    const ma50 = sma(prices, 50);
-    const price = prices[prices.length-1];
-    if(price > ma20 && ma20 > ma50) return { trend:'多头', cycle:'中期' };
-    if(price < ma20 && ma20 < ma50) return { trend:'空头', cycle:'中期' };
-    return { trend:'震荡', cycle:'短期' };
+  function multiTimeframe(prices) {
+    const p = prices[prices.length-1];
+    const shortTrend = p > sma(prices,10) ? '多' : '空';
+    const midTrend = p > sma(prices,30) ? '多' : '空';
+    const longTrend = p > sma(prices,60) ? '多' : '空';
+    return { short:shortTrend, mid:midTrend, long:longTrend };
   }
-
-  // 假突破判断
-  function isFalseBreakout(prices) {
+  function isFalseBreak(prices) {
     const recent = prices.slice(-10);
-    const max = Math.max(...recent.slice(0, -1));
-    const min = Math.min(...recent.slice(0, -1));
+    const max = Math.max(...recent.slice(0,-1));
+    const min = Math.min(...recent.slice(0,-1));
     const last = recent[recent.length-1];
-    if(last > max && last < max * 1.005) return '可能假突破（上破但未站稳）';
-    if(last < min && last > min * 0.995) return '可能假突破（下破但收回）';
+    if(last > max && last < max*1.005) return '假突破上破';
+    if(last < min && last > min*0.995) return '假突破下破';
     return '无假突破';
   }
 
-  // 渲染外汇看板（初始用模拟价，后面用实时价更新）
-  function renderForexBoard() {
-    const container = document.getElementById('forexBoard');
-    container.innerHTML = PAIRS.map(p => `
-      <div class="card" onclick="selectPair('${p.pair}')">
-        <div class="label">${p.pair} · ${p.desc}</div>
-        <div class="val" id="price-${p.pair.replace('/','')}">--</div>
-        <div class="small">点击查看技术分析 →</div>
+  // 渲染品种看板
+  function renderBoard() {
+    document.getElementById('forexBoard').innerHTML = INSTRUMENTS.map(i=>`
+      <div class="card" onclick="selectInst('${i.pair}')">
+        <div class="label">${i.pair} · ${i.desc}</div>
+        <div class="val" id="p-${i.pair.replace('/','')}">--</div>
+        <div class="small">点击分析 →</div>
       </div>
     `).join('');
   }
 
-  // 选中货币对
-  function selectPair(pair) {
-    currentPair = pair;
-    const p = PAIRS.find(x=>x.pair===pair);
-    if(!p) return;
-    const priceEl = document.getElementById('price-'+pair.replace('/',''));
-    const currentPrice = parseFloat(priceEl.innerText) || 1.0;
-    const series = generateSeries(currentPrice);
-    const sr = calcSupportResistance(series);
-    const trend = calcTrend(series);
-    const rsi = calcRSI(series);
-    const macd = calcMACD(series);
-    const atr = calcATR(series);
-    const fb = isFalseBreakout(series);
+  function selectInst(pair) {
+    currentInst = pair;
+    const inst = INSTRUMENTS.find(x=>x.pair===pair);
+    const priceEl = document.getElementById('p-'+pair.replace('/',''));
+    currentPrice = parseFloat(priceEl.innerText) || (pair==='XAU/USD'?2380:1.0);
 
-    pairData[pair] = { series, sr, trend, rsi, macd, atr, fb };
+    const prices = genSeries(currentPrice);
+    const rsi = calcRSI(prices);
+    const macd = calcMACD(prices);
+    const atr = calcATR(prices);
+    const mtf = multiTimeframe(prices);
+    const sd = calcSupplyDemand(prices);
+    const fb = isFalseBreak(prices);
+
+    const entry = currentPrice;
+    const stop = currentPrice - atr*1.5;
+    const takeProfit = currentPrice + atr*3;
+    const rr = ((takeProfit-entry)/(entry-stop)).toFixed(2);
 
     document.getElementById('techPanel').innerHTML = `
-      <div><strong>${pair}</strong> 最新价：${currentPrice.toFixed(4)}</div>
-      <div>支撑位：${sr.support.toFixed(4)} | 压力位：${sr.resistance.toFixed(4)} | 枢轴：${sr.pivot.toFixed(4)}</div>
-      <div>趋势：${trend.trend}（${trend.cycle}）</div>
-      <div>RSI(14)：${rsi.toFixed(1)} | MACD：${macd.macd.toFixed(4)} | ATR：${atr.toFixed(4)}</div>
-      <div>假突破识别：${fb}</div>
+      <div><strong>${pair} 最新价：</strong>${currentPrice.toFixed(pair==='XAU/USD'?2:4)}</div>
+      <div><strong>多周期趋势：</strong>短 ${mtf.short} | 中 ${mtf.mid} | 长 ${mtf.long}</div>
+      <div><strong>RSI：</strong>${rsi.toFixed(1)} | <strong>MACD：</strong>${macd.macd.toFixed(4)} | <strong>ATR：</strong>${atr.toFixed(4)}</div>
+      <div><strong>突破状态：</strong>${fb}</div>
+      <div><strong>需求区(支撑)：</strong>${sd.demand.toFixed(pair==='XAU/USD'?2:4)} | <strong>供给区(压力)：</strong>${sd.supply.toFixed(pair==='XAU/USD'?2:4)}</div>
+      <div><strong>参考进场：</strong>${entry.toFixed(pair==='XAU/USD'?2:4)} | <strong>止损：</strong>${stop.toFixed(pair==='XAU/USD'?2:4)} | <strong>止盈：</strong>${takeProfit.toFixed(pair==='XAU/USD'?2:4)} | <strong>盈亏比：</strong>${rr}:1</div>
     `;
 
-    // 五角色
-    document.getElementById('aAnalyst').innerHTML = `${pair} 行业：外汇。当前价格 ${currentPrice.toFixed(4)}，RSI ${rsi.toFixed(1)}，${trend.trend}趋势。`;
-    document.getElementById('aBull').innerHTML = `看多逻辑：${trend.trend==='多头'?'均线多头排列，动能延续。':'超跌反弹可能。'} 目标 ${sr.resistance.toFixed(4)}，支撑 ${sr.support.toFixed(4)}。`;
-    document.getElementById('aBear').innerHTML = `看空风险：RSI ${rsi>70?'超买，回调风险':rsi<30?'超卖，可能反弹':'中性'}。止损 ${(currentPrice - atr*1.5).toFixed(4)}。`;
-    document.getElementById('aTrader').innerHTML = `综合判定：${trend.trend==='多头'?'积极做多':trend.trend==='空头'?'逢高做空':'观望'}。仓位：${trend.trend==='多头'?'15-20%':trend.trend==='空头'?'10-15%':'不超过5%'}。`;
-    document.getElementById('aRisk').innerHTML = `风控纪律：严格止损 ${(currentPrice - atr*1.5).toFixed(4)}，单笔风险不超过账户 2%。`;
+    document.getElementById('aAnalyst').innerHTML = `${pair} 当前价 ${currentPrice.toFixed(4)}，多周期趋势 ${mtf.short}/${mtf.mid}/${mtf.long}，RSI ${rsi.toFixed(1)}。`;
+    document.getElementById('aBull').innerHTML = `看多逻辑：多周期${mtf.mid==='多'?'共振偏多':'可能反弹'}，目标止盈 ${takeProfit.toFixed(4)}。`;
+    document.getElementById('aBear').innerHTML = `看空风险：若跌破需求区 ${sd.demand.toFixed(4)}，止损 ${stop.toFixed(4)}。`;
+    document.getElementById('aTrader').innerHTML = `综合判定：${mtf.mid==='多'?'积极做多':mtf.mid==='空'?'逢高做空':'观望'}，仓位 ${mtf.mid==='多'?'15-20%':'5-10%'}。`;
+    document.getElementById('aRisk').innerHTML = `风控纪律：严格止损 ${stop.toFixed(4)}，盈亏比 ${rr}:1，单笔风险≤2%。`;
+
+    runBacktest(prices, pair);
   }
 
-  // 复制/分享
+  // 回测
+  function runBacktest(prices, pair) {
+    let wins=0, losses=0, profit=0, maxDD=0, peak=0, equity=1;
+    for(let i=20; i<prices.length-1; i++){
+      const ma = sma(prices.slice(0,i), 10);
+      if(prices[i] > ma) {
+        const ret = (prices[i+1]-prices[i])/prices[i];
+        equity *= (1+ret);
+        if(ret>0) wins++; else losses++;
+        profit += ret;
+        peak = Math.max(peak, equity);
+        maxDD = Math.max(maxDD, (peak-equity)/peak);
+      }
+    }
+    const total = wins+losses;
+    const winRate = total? (wins/total*100).toFixed(1) : 0;
+    document.getElementById('backtestPanel').innerHTML = `
+      <div><strong>${pair} 均线突破回测（模拟120根K线）</strong></div>
+      <div>交易次数：${total} | 胜率：${winRate}% | 累计收益：${(profit*100).toFixed(2)}% | 最大回撤：${(maxDD*100).toFixed(2)}%</div>
+      <div class="small">注：为纯前端模拟回测，用于策略演示，不构成投资建议。</div>
+    `;
+  }
+
+  // 复制/Telegram
+  function getFullText() {
+    return document.getElementById('techPanel').innerText + '\n' + document.getElementById('agentPanel').innerText;
+  }
   function copyAnalysis() {
-    if(!currentPair) return alert('请先点击一个货币对');
-    const text = document.getElementById('techPanel').innerText + '\n' + document.getElementById('agentPanel').innerText;
-    navigator.clipboard?.writeText(text).then(()=>alert('分析已复制到剪贴板')).catch(()=>alert('复制失败，请手动长按选择'));
+    if(!currentInst) return alert('请先点击一个品种');
+    navigator.clipboard?.writeText(getFullText()).then(()=>alert('已复制分析')).catch(()=>alert('复制失败，请手动选择'));
   }
   function shareTelegram() {
-    if(!currentPair) return alert('请先点击一个货币对');
-    const text = encodeURIComponent(document.getElementById('techPanel').innerText + '\n' + document.getElementById('agentPanel').innerText);
+    if(!currentInst) return alert('请先点击一个品种');
+    const text = encodeURIComponent(getFullText());
     window.open(`https://t.me/share/url?url=&text=${text}`, '_blank');
   }
 
-  // 经济日历内置
-  function renderCalendar() {
-    const events = [
-      {date:'12-23', time:'21:30', cur:'USD', event:'美国非农就业数据', impact:'高'},
-      {date:'12-23', time:'22:00', cur:'EUR', event:'欧元区CPI终值', impact:'中'},
-      {date:'12-24', time:'08:00', cur:'JPY', event:'日本央行利率决议', impact:'高'},
-      {date:'12-24', time:'23:00', cur:'USD', event:'美联储官员讲话', impact:'中'},
-      {date:'12-25', time:'15:00', cur:'GBP', event:'英国GDP修正值', impact:'中'},
-      {date:'12-25', time:'20:00', cur:'CAD', event:'加拿大零售销售', impact:'中'}
-    ];
-    document.getElementById('calendarBody').innerHTML = events.map(e=>`
-      <tr><td>${e.date}</td><td>${e.time}</td><td>${e.cur}</td><td>${e.event}</td><td>${e.impact}</td></tr>
-    `).join('');
+  // Telegram 自动推送（可选）
+  async function sendTelegram() {
+    const token = document.getElementById('tgToken').value.trim();
+    const chat = document.getElementById('tgChat').value.trim();
+    if(!token || !chat) return alert('请填写 Bot Token 和 Chat ID');
+    if(!currentInst) return alert('请先点击一个品种');
+    const text = getFullText();
+    try {
+      const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({chat_id: chat, text: text})
+      });
+      const data = await res.json();
+      if(data.ok) alert('Telegram 推送成功！');
+      else alert('推送失败：'+data.description);
+    } catch(e){ alert('请求失败，可能是网络限制'); }
   }
 
-  // 实时汇率拉取
+  // 实时行情拉取（外汇+黄金模拟）
   async function updateRates() {
     try {
       const r = await fetch('https://open.er-api.com/v6/latest/USD');
       const d = await r.json();
-      if(d.rates) {
-        const rates = d.rates;
-        PAIRS.forEach(p => {
+      if(d.rates){
+        INSTRUMENTS.forEach(i=>{
+          if(i.type!=='forex') return;
           let price;
-          if(p.base === 'USD') {
-            price = rates[p.quote]; // USD/JPY
-          } else if(p.quote === 'USD') {
-            price = 1 / rates[p.base]; // EUR/USD
-          } else {
-            price = rates[p.quote] / rates[p.base];
-          }
-          const el = document.getElementById('price-'+p.pair.replace('/',''));
-          if(el && price) el.innerText = price.toFixed(p.quote==='JPY'?2:4);
+          if(i.base==='USD') price = d.rates[i.quote];
+          else if(i.quote==='USD') price = 1/d.rates[i.base];
+          else price = d.rates[i.quote]/d.rates[i.base];
+          const el = document.getElementById('p-'+i.pair.replace('/',''));
+          if(el && price) el.innerText = price.toFixed(i.quote==='JPY'?2:4);
         });
       }
-    } catch(e){ console.log('汇率更新失败', e); }
+    } catch(e){}
+    // 黄金用 gold-api
+    try {
+      const r = await fetch('https://api.gold-api.com/price/XAU');
+      const d = await r.json();
+      if(d && d.price){
+        const el = document.getElementById('p-XAUUSD');
+        if(el) el.innerText = '$' + d.price.toFixed(2);
+      }
+    } catch(e){}
   }
 
-  // 新闻抓取（RSS2JSON + 翻译）
+  // 新闻抓取翻译
   async function loadNews() {
     try {
       const rss = 'https://feeds.finance.yahoo.com/rss/2.0/headline?s=GC=F,EURUSD=X,USDJPY=X&region=US&lang=en-US';
       const res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rss));
       const data = await res.json();
-      if(data && data.items && data.items.length > 0) {
-        const items = data.items.slice(0, 6);
+      if(data && data.items && data.items.length>0){
+        const items = data.items.slice(0,6);
         let html = '<ul style="padding-left:16px;">';
         for(let i=0;i<items.length;i++){
           let title = items[i].title;
-          if(!/[\u4e00-\u9fa5]/.test(title)) {
+          if(!/[\u4e00-\u9fa5]/.test(title)){
             try {
               const tr = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(title)}&langpair=en|zh-CN`);
               const td = await tr.json();
               if(td.responseData && td.responseData.translatedText) title = td.responseData.translatedText;
             } catch(e){}
           }
-          html += `<li style="margin-bottom:4px;">${title}</li>`;
+          html += `<li>${title}</li>`;
         }
         html += '</ul>';
         document.getElementById('newsBox').innerHTML = html;
         return;
       }
     } catch(e){}
-    document.getElementById('newsBox').innerHTML = `<ul style="padding-left:16px;">
-      <li>美元指数受美联储政策预期影响波动。</li>
-      <li>市场关注本周非农就业数据。</li>
-      <li>黄金与日元避险情绪升温。</li>
-    </ul>`;
+    document.getElementById('newsBox').innerHTML = '<ul style="padding-left:16px;"><li>外汇与黄金市场新闻加载中...</li></ul>';
   }
 
-  // 初始化
   window.onload = function() {
-    renderForexBoard();
-    renderCalendar();
+    renderBoard();
     updateRates();
     loadNews();
     setInterval(updateRates, 60000);

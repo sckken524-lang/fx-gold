@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>全球实盘 · 专业选股 & AI 监控中心</title>
+  <title>全球实盘 · 选股 & AI 监控中心</title>
   <style>
     body { background:#0b1120; color:#e2e8f0; font-family:system-ui,sans-serif; font-size:13px; padding:14px; }
     .section { background:#101b2b; border:1px solid #2d4370; border-radius:14px; padding:14px; margin-bottom:12px; }
@@ -13,12 +13,19 @@
     .label { font-size:11px; color:#8f9eb9; }
     .val { font-size:18px; font-weight:bold; font-family:monospace; margin-top:4px; }
     .stock-card { background:#121928; border:1px solid #2d3a5e; border-radius:12px; padding:12px; margin-bottom:8px; }
+    .stock-card:active { border-color:#4f7bc0; }
     .badge { font-size:10px; padding:2px 8px; border-radius:20px; background:#1e2b44; color:#8db3ff; margin-left:4px; }
     .green { background:#14532d; color:#6fcf97; } .yellow { background:#78350f; color:#fbbf24; }
     table { width:100%; border-collapse:collapse; margin-top:8px; }
     th,td { border:1px solid #26334a; padding:6px; font-size:12px; text-align:left; }
     th { background:#162033; }
     .live-dot { display:inline-block; width:10px; height:10px; background:#22c55e; border-radius:50%; margin-right:5px; }
+    .agent-box { background:#0f172a; border-left:3px solid #3b82f6; padding:8px 10px; margin:6px 0; border-radius:6px; }
+    .bull { border-left-color:#22c55e; }
+    .bear { border-left-color:#f87171; }
+    .trader { border-left-color:#fbbf24; }
+    .risk { border-left-color:#a855f7; }
+    .small { font-size:11px; color:#8f9eb9; }
   </style>
 </head>
 <body>
@@ -39,7 +46,7 @@
   <!-- 情绪 -->
   <div class="section">
     <h2>🌡️ 市场宽度与情绪</h2>
-    <div style="display:flex;gap:20px;">
+    <div style="display:flex;gap:20px;flex-wrap:wrap;">
       <div>恐惧贪婪指数：<strong>68</strong></div>
       <div>涨跌家数比：<strong>2.3 : 1</strong></div>
       <div>市场暴露评分：<strong>74%</strong></div>
@@ -47,22 +54,12 @@
     <div style="height:8px;background:#1e293b;border-radius:10px;margin-top:8px;"><div style="width:68%;height:100%;background:linear-gradient(90deg,#3b82f6,#22c55e);border-radius:10px;"></div></div>
   </div>
 
-  <!-- 行业排名 -->
-  <div class="section">
-    <h2>🏭 行业组 RS 排名 (IBD 风格)</h2>
-    <div>1. 半导体 95</div>
-    <div>2. 软件 90</div>
-    <div>3. 互联网 88</div>
-    <div>4. 医疗 82</div>
-    <div>5. 银行 80</div>
-  </div>
-
   <!-- 行情 -->
   <div class="grid2">
-    <div class="card"><div class="label">EUR/USD</div><div class="val" id="fx-eur">1.0699</div></div>
-    <div class="card"><div class="label">USD/JPY</div><div class="val" id="fx-jpy">161.69</div></div>
+    <div class="card"><div class="label">EUR/USD</div><div class="val" id="fx-eur">1.0702</div></div>
+    <div class="card"><div class="label">USD/JPY</div><div class="val" id="fx-jpy">161.64</div></div>
     <div class="card"><div class="label">现货黄金 XAU</div><div class="val" id="gold">$3,680</div></div>
-    <div class="card"><div class="label">比特币 BTC</div><div class="val" id="btc">45,193</div></div>
+    <div class="card"><div class="label">比特币 BTC</div><div class="val" id="btc">46,928</div></div>
   </div>
 
   <!-- AI建议 -->
@@ -83,6 +80,34 @@
     <div id="stockList"></div>
   </div>
 
+  <!-- 多智能体投研辩论室 -->
+  <div class="section">
+    <h2>🧠 AI 投研辩论室 (TradingAgents 模拟)</h2>
+    <div class="small">点击上面任意股票，查看多智能体辩论分析：</div>
+    <div id="agentReport" style="margin-top:8px;">
+      <div class="agent-box">
+        <strong>🔍 分析师 (基本面/技术面)：</strong><br>
+        <span id="agentAnalyst">请先点击上方股票卡片。</span>
+      </div>
+      <div class="agent-box bull">
+        <strong>🐂 看多研究员：</strong><br>
+        <span id="agentBull">等待分析...</span>
+      </div>
+      <div class="agent-box bear">
+        <strong>🐻 看空研究员：</strong><br>
+        <span id="agentBear">等待分析...</span>
+      </div>
+      <div class="agent-box trader">
+        <strong>⚖️ 交易员决策：</strong><br>
+        <span id="agentTrader">等待辩论结果...</span>
+      </div>
+      <div class="agent-box risk">
+        <strong>🛡️ 风控审核：</strong><br>
+        <span id="agentRisk">等待审核...</span>
+      </div>
+    </div>
+  </div>
+
   <!-- 快讯 -->
   <div class="section">
     <h2>📰 当天财经快讯</h2>
@@ -92,8 +117,6 @@
         <tr><td>12-23</td><td>Yahoo</td><td>由于油价飙升加剧通胀，美联储加息担忧加剧，金价徘徊在近期低点附近</td></tr>
         <tr><td>12-23</td><td>Yahoo</td><td>我推荐的 2027 年十大必买股票</td></tr>
         <tr><td>12-23</td><td>Yahoo</td><td>受人工智能芯片出口限制影响，美国股指期货走稳</td></tr>
-        <tr><td>12-23</td><td>Yahoo</td><td>随着标普风险上升，策略师看好雪佛龙和辉瑞的股息</td></tr>
-        <tr><td>12-23</td><td>Yahoo</td><td>您有理由在今天买入 RBC Bearings 的股票吗？</td></tr>
       </tbody>
     </table>
   </div>
@@ -135,13 +158,22 @@
   function renderStocks() {
     const list = DATA[cur];
     document.getElementById('stockList').innerHTML = list.map(s => `
-      <div class="stock-card">
+      <div class="stock-card" onclick="openAgents('${s.code}','${s.name}','${s.rs}','${s.pat}','${s.ind}','${s.sup}','${s.res}','${s.stop}','${s.tgt}')">
         <strong>${s.code}</strong> ${s.name}
         <span class="badge ${s.pat==='HTF'?'green':(s.pat==='CUP'?'yellow':'')}">${s.pat}</span>
         <span class="badge">RS ${s.rs}</span>
         <div style="font-size:12px;color:#8f9eb9;">行业：${s.ind} | 支撑：${s.sup} | 阻力：${s.res} | 止损：${s.stop} | 目标：${s.tgt}</div>
+        <div class="small" style="margin-top:4px;color:#4f7bc0;">点击查看 AI 投研辩论 →</div>
       </div>
     `).join('');
+  }
+
+  function openAgents(code, name, rs, pat, ind, sup, res, stop, tgt) {
+    document.getElementById('agentAnalyst').innerHTML = `${code} (${name}) 行业：${ind}，RS 评分 ${rs}，形态 ${pat}。支撑 ${sup}，阻力 ${res}。技术面偏强。`;
+    document.getElementById('agentBull').innerHTML = `看多逻辑：${ind}板块相对强度领先，${pat} 形态突破概率高。目标价 ${tgt}，上行空间充足。`;
+    document.getElementById('agentBear').innerHTML = `看空风险：RS 偏高存在回调压力，止损 ${stop} 跌破需警惕。注意大盘系统性风险。`;
+    document.getElementById('agentTrader').innerHTML = `综合判定：${rs >= 90 ? '积极做多' : (rs >= 80 ? '逢低做多' : '观望等待')}。建议仓位：${rs >= 90 ? '15-20%' : (rs >= 80 ? '10%' : '不超过5%')}，止损 ${stop}，目标 ${tgt}。`;
+    document.getElementById('agentRisk').innerHTML = `风控提示：严格执行止损 ${stop}，单只股票仓位不超 20%，避免追高。若跌破支撑 ${sup} 立即减仓。`;
   }
 
   async function updatePrices() {

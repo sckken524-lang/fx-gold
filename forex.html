@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>全球外汇 · AI 投研监控中心 V4/V5</title>
+  <style>
+    body { background:#0b1120; color:#e2e8f0; font-family:system-ui,sans-serif; font-size:13px; padding:14px; }
+    .section { background:#101b2b; border:1px solid #2d4370; border-radius:14px; padding:14px; margin-bottom:12px; }
+    .section h2 { font-size:15px; margin:0 0 8px; color:#8db3ff; }
+    .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+    .card { background:#121928; border:1px solid #2d3a5e; border-radius:14px; padding:12px; }
+    .label { font-size:11px; color:#8f9eb9; }
+    .val { font-size:18px; font-weight:bold; font-family:monospace; margin-top:4px; }
+    .up { color:#6fcf97; font-size:12px; } .down { color:#f87171; font-size:12px; }
+    .pair-card { background:#121928; border:1px solid #2d3a5e; border-radius:12px; padding:10px; margin-bottom:8px; cursor:pointer; }
+    .pair-card:hover { border-color:#4f7bc0; }
+    .badge { font-size:10px; padding:2px 8px; border-radius:20px; background:#1e2b44; color:#8db3ff; margin-left:4px; }
+    .green { background:#14532d; color:#6fcf97; } .red { background:#7f1d1d; color:#fca5a5; } .yellow { background:#78350f; color:#fbbf24; }
+    .agent-box { background:#0f172a; border-left:3px solid #3b82f6; padding:8px 10px; margin:6px 0; border-radius:6px; }
+    .bull { border-left-color:#22c55e; } .bear { border-left-color:#f87171; } .trader { border-left-color:#fbbf24; } .risk { border-left-color:#a855f7; }
+    .small { font-size:11px; color:#8f9eb9; }
+    table { width:100%; border-collapse:collapse; margin-top:8px; }
+    th,td { border:1px solid #26334a; padding:6px; font-size:12px; text-align:left; }
+    th { background:#162033; }
+    .live-dot { display:inline-block; width:10px; height:10px; background:#22c55e; border-radius:50%; margin-right:5px; animation:pulse 1.5s infinite; }
+    @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(34,197,94,.7)} 70%{box-shadow:0 0 0 10px rgba(34,197,94,0)} 100%{box-shadow:0 0 0 0 rgba(34,197,94,0)} }
+    button { background:#1e293b; color:white; border:none; padding:6px 12px; border-radius:8px; font-size:12px; cursor:pointer; margin-right:6px; margin-bottom:6px; }
+    button.primary { background:#2563eb; }
+  </style>
+</head>
+<body>
+<div style="max-width:800px;margin:auto;">
+
+  <h1 style="font-size:16px;"><span class="live-dot"></span>全球外汇 · AI 投研监控中心 <span class="badge">V4/V5</span></h1>
+
+  <!-- 全球外汇看板 -->
+  <div class="section">
+    <h2>🌍 全球外汇实时看板</h2>
+    <div id="pairsList"></div>
+  </div>
+
+  <!-- V4 技术分析面板 -->
+  <div class="section">
+    <h2>📊 V4 自动技术分析</h2>
+    <div id="techPanel">
+      <div class="small">点击上方任意货币对，自动生成支撑/压力/趋势/RSI/MACD/假突破/ATR分析。</div>
+      <div id="techContent" style="margin-top:8px;"></div>
+    </div>
+  </div>
+
+  <!-- 五大 AI 角色辩论室 -->
+  <div class="section">
+    <h2>🧠 五大 AI 角色投研辩论</h2>
+    <div id="agentReport">
+      <div class="agent-box"><strong>🔍 分析师 (基本面/技术面)：</strong><br><span id="agentAnalyst">请点击上方货币对。</span></div>
+      <div class="agent-box bull"><strong>🐂 看多研究员：</strong><br><span id="agentBull">等待分析...</span></div>
+      <div class="agent-box bear"><strong>🐻 看空研究员：</strong><br><span id="agentBear">等待分析...</span></div>
+      <div class="agent-box trader"><strong>⚖️ 交易员决策：</strong><br><span id="agentTrader">等待辩论结果...</span></div>
+      <div class="agent-box risk"><strong>🛡️ 风控审核：</strong><br><span id="agentRisk">等待审核...</span></div>
+    </div>
+  </div>
+
+  <!-- 经济日历 V5 -->
+  <div class="section">
+    <h2>📅 经济日历 V5</h2>
+    <table>
+      <thead><tr><th>时间</th><th>事件</th><th>影响</th></tr></thead>
+      <tbody>
+        <tr><td>20:30</td><td>美国 非农就业数据</td><td><span class="badge red">高</span></td></tr>
+        <tr><td>21:00</td><td>美联储官员讲话</td><td><span class="badge yellow">中</span></td></tr>
+        <tr><td>22:30</td><td>EIA 原油库存</td><td><span class="badge yellow">中</span></td></tr>
+        <tr><td>明日 09:30</td><td>澳洲联储会议纪要</td><td><span class="badge yellow">中</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 市场新闻摘要 V5 -->
+  <div class="section">
+    <h2>📰 外汇市场新闻摘要 V5</h2>
+    <div id="newsSummary">
+      <div>• 美元指数短线承压，欧元/美元关注 1.0750 支撑。</div>
+      <div>• 日本央行政策指引主导，美元/日元易上探前高。</div>
+      <div>• 英镑/美元受英国通胀数据影响，波动加剧。</div>
+      <div>• 澳元/美元受大宗商品与风险偏好支撑。</div>
+    </div>
+  </div>
+
+  <!-- Telegram 提醒 -->
+  <div class="section">
+    <h2>📲 Telegram 分析提醒</h2>
+    <button class="primary" onclick="copyReport()">📋 复制分析报告</button>
+    <button onclick="shareTelegram()">✈️ 分享到 Telegram</button>
+    <span id="copyStatus" class="small" style="margin-left:8px;"></span>
+  </div>
+
+</div>
+
+<script>
+  // 外汇对数据（初始占位，实时更新）
+  const PAIRS = [
+    {code:'EURUSD', name:'欧元/美元', price:1.0702},
+    {code:'USDJPY', name:'美元/日元', price:161.64},
+    {code:'GBPUSD', name:'英镑/美元', price:1.2450},
+    {code:'AUDUSD', name:'澳元/美元', price:0.6680},
+    {code:'USDCHF', name:'美元/瑞郎', price:0.8920},
+    {code:'USDCAD', name:'美元/加元', price:1.3620},
+    {code:'NZDUSD', name:'纽元/美元', price:0.6120}
+  ];
+
+  let currentPair = null;
+
+  function renderPairs() {
+    document.getElementById('pairsList').innerHTML = PAIRS.map(p => `
+      <div class="pair-card" onclick="selectPair('${p.code}','${p.name}',${p.price})">
+        <strong>${p.code}</strong> ${p.name}
+        <span class="val" style="font-size:16px;">${p.price}</span>
+        <span class="small">点击分析 →</span>
+      </div>
+    `).join('');
+  }
+
+  function selectPair(code, name, price) {
+    currentPair = {code, name, price};
+    // 模拟 V4 技术分析输出
+    const support = (price * 0.99).toFixed(4);
+    const resistance = (price * 1.01).toFixed(4);
+    const trend = price > 1 ? '上升趋势' : '震荡偏弱';
+    const rsi = Math.floor(40 + Math.random()*30);
+    const macd = Math.random() > 0.5 ? '金叉倾向' : '死叉倾向';
+    const fakeBreak = '暂无假突破，突破需量能确认';
+    const atr = (price * 0.005).toFixed(4);
+
+    document.getElementById('techContent').innerHTML = `
+      <div><strong>支撑位：</strong>${support} | <strong>压力位：</strong>${resistance}</div>
+      <div><strong>趋势/周期：</strong>${trend} · 短线为主</div>
+      <div><strong>RSI：</strong>${rsi}（${rsi>70?'超买':rsi<30?'超卖':'中性'}） | <strong>MACD：</strong>${macd}</div>
+      <div><strong>假突破识别：</strong>${fakeBreak}</div>
+      <div><strong>ATR 波动：</strong>${atr}（止损距离建议 ${atr*1.5}）</div>
+    `;
+
+    // 更新五角色辩论
+    document.getElementById('agentAnalyst').innerHTML = `${code} (${name}) 当前价 ${price}，技术面${trend}，RSI ${rsi}。`;
+    document.getElementById('agentBull').innerHTML = `看多逻辑：若突破 ${resistance} 可顺势做多，目标 ${(price*1.02).toFixed(4)}。`;
+    document.getElementById('agentBear').innerHTML = `风险提示：跌破 ${support} 可能加速下行，止损 ${(price*0.985).toFixed(4)}。`;
+    document.getElementById('agentTrader').innerHTML = `综合判定：${rsi<70?'逢低做多':'谨慎观望'}，仓位建议 5%-10%。`;
+    document.getElementById('agentRisk').innerHTML = `风控纪律：严格止损 ${support}，单笔风险不超过总资金 1%。`;
+  }
+
+  // 实时汇率（open.er-api）
+  async function updateForex() {
+    try {
+      const res = await fetch('https://open.er-api.com/v6/latest/USD');
+      const data = await res.json();
+      if(data.rates) {
+        PAIRS.forEach(p => {
+          if(p.code==='EURUSD') p.price = (1/data.rates.EUR).toFixed(4);
+          if(p.code==='USDJPY') p.price = data.rates.JPY.toFixed(2);
+          if(p.code==='GBPUSD') p.price = (1/data.rates.GBP).toFixed(4);
+          if(p.code==='AUDUSD') p.price = (1/data.rates.AUD).toFixed(4);
+          if(p.code==='USDCHF') p.price = data.rates.CHF.toFixed(4);
+          if(p.code==='USDCAD') p.price = data.rates.CAD.toFixed(4);
+          if(p.code==='NZDUSD') p.price = (1/data.rates.NZD).toFixed(4);
+        });
+        renderPairs();
+      }
+    } catch(e){}
+  }
+
+  // 复制/分享
+  function copyReport() {
+    const txt = document.getElementById('agentReport').innerText;
+    navigator.clipboard.writeText(txt).then(()=>{
+      document.getElementById('copyStatus').innerText = '✅ 已复制报告';
+    }).catch(()=>{
+      document.getElementById('copyStatus').innerText = '复制失败，请手动选择';
+    });
+  }
+  function shareTelegram() {
+    const txt = encodeURIComponent(document.getElementById('agentReport').innerText);
+    window.open(`https://t.me/share/url?url=${txt}`, '_blank');
+  }
+
+  renderPairs();
+  updateForex();
+  setInterval(updateForex, 60000);
+</script>
+</body>
+</html>

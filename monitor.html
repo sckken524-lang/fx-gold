@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>全球实盘 · 选股 & AI 监控中心</title>
+  <title>全球实盘 · 专业选股 & AI 监控中心</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body { background:#0b1120; color:#e2e8f0; font-family:system-ui,sans-serif; font-size:13px; padding:14px; }
     .card { background:#121928; border:1px solid #2d3a5e; border-radius:14px; padding:12px; margin-bottom:10px; }
     .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:12px; }
+    .grid3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:10px; }
     .label { font-size:11px; color:#8f9eb9; }
     .val { font-size:18px; font-weight:bold; margin-top:4px; font-family:monospace; }
     .up { color:#6fcf97; font-size:12px; } .down { color:#f87171; font-size:12px; }
@@ -20,14 +21,15 @@
     .section h2 { font-size:15px; margin:0 0 8px; color:#8db3ff; }
     .section p { font-size:13px; line-height:1.6; color:#cbd5e9; margin:4px 0; }
     .badge { font-size:10px; padding:2px 8px; border-radius:20px; background:#1e2b44; color:#8db3ff; margin-right:4px; }
-    .badge-green { background:#14532d; color:#6fcf97; } .badge-red { background:#7f1d1d; color:#fca5a5; } .badge-yellow { background:#78350f; color:#fbbf24; }
+    .badge-green { background:#14532d; color:#6fcf97; } .badge-red { background:#7f1d1d; color:#fca5a5; } .badge-yellow { background:#78350f; color:#fbbf24; } .badge-purple { background:#4c1d95; color:#ddd6fe; }
     .tab { padding:6px 12px; border-radius:20px; background:#1e293b; cursor:pointer; margin-right:6px; font-size:12px; }
     .tab.active { background:#2563eb; color:white; }
     select, input { background:#0f172a; border:1px solid #334155; color:#e2e8f0; padding:6px; border-radius:6px; font-size:12px; width:100%; margin-bottom:6px; }
     .stock-card { background:#121928; border:1px solid #2d3a5e; border-radius:12px; padding:12px; margin-bottom:8px; cursor:pointer; transition:.15s; }
     .stock-card:hover { border-color:#4f7bc0; transform:translateY(-2px); }
+    .stock-card.top3 { border-color:#fbbf24; box-shadow:0 0 12px rgba(251,191,36,.2); }
     .detail { background:#101b2b; border:1px solid #2d4370; border-radius:12px; padding:12px; margin-top:8px; }
-    .row { display:flex; justify-content:space-between; margin:4px 0; }
+    .row { display:flex; justify-content:space-between; margin:4px 0; font-size:12px; }
     table { width:100%; border-collapse:collapse; margin-top:8px; }
     th,td { border:1px solid #26334a; padding:6px; text-align:left; font-size:12px; }
     th { background:#162033; color:#f1f5f9; }
@@ -35,27 +37,55 @@
     .monitor-item { display:flex; justify-content:space-between; padding:6px 10px; border-bottom:1px solid #1f2c46; font-size:12px; }
     .status-ok { color:#6fcf97; } .status-fail { color:#f87171; }
     .price-flash { animation:pop .45s ease; } @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.06);text-shadow:0 0 8px rgba(56,189,248,.6)} 100%{transform:scale(1)} }
+    mark.kw { background:#ca8a04; color:#fff; padding:0 3px; border-radius:2px; }
+    .progress-bar { height:10px; background:#1e293b; border-radius:10px; overflow:hidden; margin:4px 0; }
+    .progress-fill { height:100%; background:linear-gradient(90deg,#3b82f6,#22c55e); }
+    .top3-star { color:#fbbf24; font-size:14px; margin-right:4px; }
   </style>
 </head>
 <body>
-<div style="max-width:750px;margin:auto;">
+<div style="max-width:800px;margin:auto;">
 
   <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-    <h1 style="font-size:16px;"><span class="live-dot"></span><span class="live-text">LIVE</span> 全球实盘 · 选股 & AI 监控中心</h1>
+    <h1 style="font-size:16px;"><span class="live-dot"></span><span class="live-text">LIVE</span> 全球实盘 · 专业选股 & AI 监控中心</h1>
     <span id="updateTime" style="font-size:11px;color:#8f9eb9;">--:--</span>
   </div>
 
+  <!-- 系统监控中心 -->
   <div class="section">
     <h2>🖥️ 系统监控中心</h2>
     <div id="monitorList">
       <div class="monitor-item"><span>外汇接口 (open.er-api)</span><span id="m-fx" class="status-ok">待检测</span></div>
       <div class="monitor-item"><span>比特币接口 (CoinGecko)</span><span id="m-btc" class="status-ok">待检测</span></div>
       <div class="monitor-item"><span>黄金接口 (gold-api)</span><span id="m-gold" class="status-ok">待检测</span></div>
-      <div class="monitor-item"><span>新闻接口 (RSS2JSON)</span><span id="m-news" class="status-ok">待检测</span></div>
+      <div class="monitor-item"><span>新闻接口 (RSS2JSON + 翻译)</span><span id="m-news" class="status-ok">待检测</span></div>
       <div class="monitor-item"><span>页面运行状态</span><span class="status-ok">正常运行</span></div>
+    </div>
+    <div style="margin-top:8px;display:flex;gap:8px;align-items:center;">
+      <button onclick="manualRefresh()" style="background:#2563eb;border:none;color:white;padding:6px 14px;border-radius:8px;font-size:12px;cursor:pointer;">🔄 立即刷新</button>
+      <span style="font-size:11px;color:#8f9eb9;">下次自动刷新：<span id="countdown">60</span>s</span>
     </div>
   </div>
 
+  <!-- 市场宽度与情绪 -->
+  <div class="section">
+    <h2>🌡️ 市场宽度与情绪</h2>
+    <div class="grid3">
+      <div><div class="label">恐惧贪婪指数</div><div id="fgi" class="val">--</div></div>
+      <div><div class="label">涨跌家数比</div><div id="advdec" class="val">--</div></div>
+      <div><div class="label">市场暴露评分</div><div id="exposure" class="val">--</div></div>
+    </div>
+    <div class="progress-bar"><div id="fgiBar" class="progress-fill" style="width:50%;"></div></div>
+    <div style="font-size:11px;color:#8f9eb9;">情绪偏多：可适度增加仓位；情绪极热：注意止盈保护。</div>
+  </div>
+
+  <!-- 行业组相对强度排名 -->
+  <div class="section">
+    <h2>🏭 行业组 RS 排名 (IBD 风格)</h2>
+    <div id="sectorRank" style="font-size:12px;"></div>
+  </div>
+
+  <!-- 实时行情看板 -->
   <div class="grid2">
     <div class="card"><div class="label">EUR/USD</div><div id="fx-eur" class="val">加载中...</div></div>
     <div class="card"><div class="label">USD/JPY</div><div id="fx-jpy" class="val">加载中...</div></div>
@@ -63,16 +93,15 @@
     <div class="card"><div class="label">比特币 BTC</div><div id="btc" class="val">加载中...</div></div>
   </div>
 
+  <!-- AI 动态综合建议 -->
   <div class="section">
-    <h2>🤖 AI 深度分析</h2>
-    <p><strong>外汇：</strong>美元/日元受日本央行政策指引主导，若偏鸽易上探前高；欧元/美元关注 1.0750 支撑与 1.0850 阻力，短线观望或轻仓。</p>
-    <p><strong>黄金：</strong>依托地缘避险与美元波动反弹，关注美联储政策预期，回踩支撑轻仓多。</p>
-    <p><strong>美股：</strong>纳指科技股领涨，风险偏好回暖，关注 NVDA、AAPL 回调机会，不追高。</p>
-    <p><strong>比特币：</strong>ETF 资金流入推动 BTC 保持强势，注意波动，回踩支撑做多。</p>
+    <h2>🤖 AI 综合投资建议（动态生成）</h2>
+    <div id="aiDynamic" style="font-size:13px;line-height:1.7;color:#cbd5e9;">正在根据实时行情生成建议...</div>
   </div>
 
+  <!-- 多市场选股器 -->
   <div class="section">
-    <h2>📈 多市场选股筛选器</h2>
+    <h2>📈 专业多市场选股筛选器 <span class="badge badge-yellow">今日精选Top3 ⭐</span></h2>
     <div style="margin-bottom:10px;" id="marketTabs">
       <span class="tab active" onclick="switchMarket('US', this)">美股</span>
       <span class="tab" onclick="switchMarket('TW', this)">台股</span>
@@ -80,16 +109,19 @@
       <span class="tab" onclick="switchMarket('MY', this)">马股</span>
     </div>
     <input id="searchInput" placeholder="搜索代码/名称/行业..." oninput="renderStocks()" />
-    <select id="patternFilter" onchange="renderStocks()">
-      <option value="ALL">全部形态</option><option value="VCP">VCP 收缩</option><option value="CUP">杯柄</option><option value="HTF">高紧旗</option>
-    </select>
-    <select id="rsFilter" onchange="renderStocks()">
-      <option value="0">RS ≥ 0</option><option value="80">RS ≥ 80</option><option value="90">RS ≥ 90</option>
-    </select>
-    <div id="statusText" style="color:#8f9eb9;margin-bottom:8px;font-size:12px;">共 0 只股票</div>
+    <div style="display:flex;gap:8px;">
+      <select id="patternFilter" onchange="renderStocks()" style="flex:1;">
+        <option value="ALL">全部形态</option><option value="VCP">VCP 收缩</option><option value="CUP">杯柄</option><option value="HTF">高紧旗</option>
+      </select>
+      <select id="rsFilter" onchange="renderStocks()" style="flex:1;">
+        <option value="0">RS ≥ 0</option><option value="80">RS ≥ 80</option><option value="90">RS ≥ 90</option>
+      </select>
+    </div>
+    <div id="statusText" style="color:#8f9eb9;margin:8px 0;font-size:12px;">共 0 只股票</div>
     <div id="stockList"></div>
   </div>
 
+  <!-- 当天财经快讯 -->
   <div class="section">
     <h2>📰 当天财经快讯</h2>
     <input id="newsKw" placeholder="关键字筛选快讯..." oninput="renderNews()" />
@@ -103,31 +135,44 @@
 </div>
 
 <script>
+  // ===== 选股数据（含更多字段） =====
   const STOCK_DATA = {
     US: [
-      {code:'NVDA',name:'NVIDIA',rs:96,pattern:'HTF',industry:'半导体',support:120,resistance:140,note:'AI算力龙头，回踩支撑轻仓多。'},
-      {code:'AAPL',name:'Apple',rs:88,pattern:'CUP',industry:'消费电子',support:210,resistance:235,note:'杯柄形态，突破需量能配合。'},
-      {code:'TSLA',name:'Tesla',rs:75,pattern:'VCP',industry:'电动车',support:170,resistance:200,note:'波动大，等待VCP收缩完成。'},
-      {code:'META',name:'Meta',rs:92,pattern:'HTF',industry:'社交平台',support:480,resistance:530,note:'高紧旗，关注突破。'},
-      {code:'AMD',name:'AMD',rs:82,pattern:'VCP',industry:'半导体',support:150,resistance:175,note:'VCP收缩中，关注量能。'}
+      {code:'NVDA',name:'NVIDIA',rs:96,pattern:'HTF',industry:'半导体',support:120,resistance:140,volRatio:1.8,ma20:5.2,stop:115,target:155,note:'AI算力龙头，回踩支撑轻仓多。'},
+      {code:'AAPL',name:'Apple',rs:88,pattern:'CUP',industry:'消费电子',support:210,resistance:235,volRatio:1.2,ma20:2.1,stop:205,target:245,note:'杯柄形态，突破需量能配合。'},
+      {code:'TSLA',name:'Tesla',rs:75,pattern:'VCP',industry:'电动车',support:170,resistance:200,volRatio:0.9,ma20:-1.5,stop:160,target:210,note:'波动大，等待VCP收缩完成。'},
+      {code:'META',name:'Meta',rs:92,pattern:'HTF',industry:'社交平台',support:480,resistance:530,volRatio:1.5,ma20:3.8,stop:465,target:560,note:'高紧旗，关注突破。'},
+      {code:'AMD',name:'AMD',rs:82,pattern:'VCP',industry:'半导体',support:150,resistance:175,volRatio:1.1,ma20:1.2,stop:142,target:190,note:'VCP收缩中，关注量能。'},
+      {code:'MSFT',name:'Microsoft',rs:94,pattern:'HTF',industry:'软件',support:410,resistance:445,volRatio:1.4,ma20:4.1,stop:400,target:475,note:'云计算龙头，趋势稳健。'},
+      {code:'GOOGL',name:'Alphabet',rs:90,pattern:'CUP',industry:'互联网',support:165,resistance:185,volRatio:1.3,ma20:2.8,stop:158,target:200,note:'杯柄右杯沿，等待放量。'},
+      {code:'AMZN',name:'Amazon',rs:86,pattern:'VCP',industry:'电商云',support:175,resistance:200,volRatio:1.0,ma20:1.5,stop:168,target:215,note:'VCP收缩末期。'}
     ],
     TW: [
-      {code:'2330.TW',name:'台积电',rs:95,pattern:'HTF',industry:'半导体',support:900,resistance:1050,note:'先进制程强势，回踩支撑多。'},
-      {code:'2317.TW',name:'鸿海',rs:78,pattern:'CUP',industry:'电子代工',support:180,resistance:210,note:'杯柄形态，关注量能。'},
-      {code:'2454.TW',name:'联发科',rs:85,pattern:'VCP',industry:'IC设计',support:1200,resistance:1380,note:'VCP收缩，等待突破。'}
+      {code:'2330.TW',name:'台积电',rs:95,pattern:'HTF',industry:'半导体',support:900,resistance:1050,volRatio:1.6,ma20:4.5,stop:870,target:1120,note:'先进制程强势，回踩支撑多。'},
+      {code:'2317.TW',name:'鸿海',rs:78,pattern:'CUP',industry:'电子代工',support:180,resistance:210,volRatio:1.1,ma20:1.8,stop:172,target:225,note:'杯柄形态，关注量能。'},
+      {code:'2454.TW',name:'联发科',rs:85,pattern:'VCP',industry:'IC设计',support:1200,resistance:1380,volRatio:1.2,ma20:2.5,stop:1150,target:1480,note:'VCP收缩，等待突破。'},
+      {code:'2308.TW',name:'台达电',rs:88,pattern:'HTF',industry:'电源',support:320,resistance:360,volRatio:1.4,ma20:3.2,stop:308,target:390,note:'高紧旗，动能强。'}
     ],
     HK: [
-      {code:'0700.HK',name:'腾讯',rs:90,pattern:'HTF',industry:'互联网',support:380,resistance:420,note:'高紧旗，动能强。'},
-      {code:'3690.HK',name:'美团',rs:80,pattern:'CUP',industry:'本地生活',support:120,resistance:145,note:'杯柄，关注突破。'},
-      {code:'9988.HK',name:'阿里巴巴',rs:72,pattern:'VCP',industry:'电商',support:80,resistance:95,note:'VCP收缩中。'}
+      {code:'0700.HK',name:'腾讯',rs:90,pattern:'HTF',industry:'互联网',support:380,resistance:420,volRatio:1.3,ma20:2.6,stop:365,target:445,note:'高紧旗，动能强。'},
+      {code:'3690.HK',name:'美团',rs:80,pattern:'CUP',industry:'本地生活',support:120,resistance:145,volRatio:1.0,ma20:1.2,stop:114,target:158,note:'杯柄，关注突破。'},
+      {code:'9988.HK',name:'阿里巴巴',rs:72,pattern:'VCP',industry:'电商',support:80,resistance:95,volRatio:0.8,ma20:-0.8,stop:76,target:102,note:'VCP收缩中。'},
+      {code:'1211.HK',name:'比亚迪',rs:84,pattern:'HTF',industry:'电动车',support:240,resistance:270,volRatio:1.2,ma20:2.0,stop:230,target:295,note:'高紧旗，回踩多。'}
     ],
     MY: [
-      {code:'1155.KL',name:'Maybank',rs:86,pattern:'HTF',industry:'银行',support:9.8,resistance:10.6,note:'高紧旗，回踩可关注。'},
-      {code:'1023.KL',name:'CIMB',rs:79,pattern:'CUP',industry:'银行',support:6.2,resistance:7.0,note:'杯柄形态，关注量能。'},
-      {code:'5225.KL',name:'IHH Healthcare',rs:83,pattern:'VCP',industry:'医疗',support:6.0,resistance:6.8,note:'VCP收缩，等待突破。'},
-      {code:'6887.KL',name:'Top Glove',rs:65,pattern:'VCP',industry:'手套',support:0.75,resistance:0.95,note:'低位盘整，谨慎观察。'}
+      {code:'1155.KL',name:'Maybank',rs:86,pattern:'HTF',industry:'银行',support:9.8,resistance:10.6,volRatio:1.1,ma20:1.5,stop:9.5,target:11.2,note:'高紧旗，回踩可关注。'},
+      {code:'1023.KL',name:'CIMB',rs:79,pattern:'CUP',industry:'银行',support:6.2,resistance:7.0,volRatio:1.0,ma20:0.9,stop:6.0,target:7.5,note:'杯柄形态，关注量能。'},
+      {code:'5225.KL',name:'IHH Healthcare',rs:83,pattern:'VCP',industry:'医疗',support:6.0,resistance:6.8,volRatio:0.9,ma20:1.1,stop:5.8,target:7.3,note:'VCP收缩，等待突破。'},
+      {code:'6887.KL',name:'Top Glove',rs:65,pattern:'VCP',industry:'手套',support:0.75,resistance:0.95,volRatio:0.7,ma20:-1.2,stop:0.70,target:1.05,note:'低位盘整，谨慎观察。'},
+      {code:'6033.KL',name:'Petronas Gas',rs:80,pattern:'CUP',industry:'能源',support:17.2,resistance:18.8,volRatio:1.0,ma20:1.0,stop:16.8,target:20.0,note:'杯柄，防御型标的。'}
     ]
   };
+
+  // ===== 行业 RS =====
+  const SECTOR_RS = [
+    {name:'半导体',rs:95},{name:'软件',rs:90},{name:'互联网',rs:88},{name:'医疗',rs:82},
+    {name:'银行',rs:80},{name:'能源',rs:75},{name:'消费电子',rs:72},{name:'电动车',rs:68}
+  ];
 
   let currentMarket = 'US', expandedCode = null;
 
@@ -138,10 +183,15 @@
     renderStocks();
   }
 
+  function getTop3Codes(market) {
+    return [...STOCK_DATA[market]].sort((a,b)=>b.rs-a.rs).slice(0,3).map(s=>s.code);
+  }
+
   function renderStocks() {
     const kw = document.getElementById('searchInput').value.toLowerCase();
     const pat = document.getElementById('patternFilter').value;
     const rsMin = parseInt(document.getElementById('rsFilter').value);
+    const top3 = getTop3Codes(currentMarket);
 
     const list = STOCK_DATA[currentMarket].filter(s=>{
       if(pat !== 'ALL' && s.pattern !== pat) return false;
@@ -150,21 +200,26 @@
       return true;
     });
 
-    document.getElementById('statusText').innerText = `共 ${list.length} 只股票`;
+    document.getElementById('statusText').innerText = `共 ${list.length} 只股票（今日精选Top3已⭐标出）`;
     document.getElementById('stockList').innerHTML = list.map(s=>{
       const patBadge = s.pattern==='HTF'?'badge-green':(s.pattern==='CUP'?'badge-yellow':'badge');
       const rsColor = s.rs>=90?'#6fcf97':(s.rs>=80?'#fbbf24':'#f87171');
       const isOpen = expandedCode===s.code;
+      const isTop3 = top3.includes(s.code);
+      const rr = ((s.target - s.support) / (s.support - s.stop)).toFixed(2);
       return `
-        <div class="stock-card" onclick="toggleDetail('${s.code}')">
+        <div class="stock-card ${isTop3?'top3':''}" onclick="toggleDetail('${s.code}')">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <div><strong style="font-size:15px;">${s.code}</strong><span style="color:#8f9eb9;margin-left:6px;">${s.name}</span></div>
+            <div>${isTop3?'<span class="top3-star">⭐</span>':''}<strong style="font-size:15px;">${s.code}</strong><span style="color:#8f9eb9;margin-left:6px;">${s.name}</span></div>
             <div><span class="badge" style="background:#1e3a5f;color:${rsColor};font-weight:bold;">RS ${s.rs}</span><span class="badge ${patBadge}">${s.pattern}</span></div>
           </div>
-          <div style="color:#8f9eb9;font-size:12px;margin-top:6px;">行业：${s.industry}</div>
+          <div style="color:#8f9eb9;font-size:12px;margin-top:6px;">行业：${s.industry} · 量比：${s.volRatio} · 20日偏离：${s.ma20>=0?'+':''}${s.ma20}%</div>
           ${isOpen?`<div class="detail">
             <div class="row"><span>支撑位</span><strong>${s.support}</strong></div>
             <div class="row"><span>阻力位</span><strong>${s.resistance}</strong></div>
+            <div class="row"><span>止损位</span><strong style="color:#f87171;">${s.stop}</strong></div>
+            <div class="row"><span>目标位</span><strong style="color:#6fcf97;">${s.target}</strong></div>
+            <div class="row"><span>盈亏比</span><strong>${rr} : 1</strong></div>
             <div style="margin-top:8px;color:#cbd5e9;">${s.note}</div>
           </div>`:''}
         </div>`;
@@ -173,11 +228,10 @@
 
   function toggleDetail(code){ expandedCode = expandedCode===code?null:code; renderStocks(); }
 
+  // ===== 新闻 =====
   let NEWS = [];
-  function todayStr() {
-    const d = new Date();
-    return `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  }
+  let currentNewsKw = '';
+  function todayStr() { const d = new Date(); return `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
   function fallbackNews() {
     const t = todayStr();
     return [
@@ -192,11 +246,17 @@
     ];
   }
 
+  function highlightKw(text, kw) {
+    if(!kw) return text;
+    const re = new RegExp(`(${kw.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')})`, 'gi');
+    return text.replace(re, '<mark class="kw">$1</mark>');
+  }
+
   function renderNews(){
-    const kw = document.getElementById('newsKw').value.toLowerCase();
-    const list = NEWS.filter(n=>(n.title+n.source).toLowerCase().includes(kw));
+    currentNewsKw = document.getElementById('newsKw').value.toLowerCase();
+    const list = NEWS.filter(n=>(n.title+n.source).toLowerCase().includes(currentNewsKw));
     document.getElementById('newsBody').innerHTML = list.map(n=>`
-      <tr class="feed-row"><td>${n.time}</td><td>${n.source}</td><td>${n.title}</td></tr>
+      <tr class="feed-row"><td>${n.time}</td><td>${n.source}</td><td>${highlightKw(n.title, currentNewsKw)}</td></tr>
     `).join('');
     document.getElementById('newsStatus').innerText = `显示 ${list.length} 条`;
   }
@@ -205,9 +265,7 @@
     try {
       const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|zh-CN`);
       const data = await res.json();
-      if(data && data.responseData && data.responseData.translatedText) {
-        return data.responseData.translatedText;
-      }
+      if(data && data.responseData && data.responseData.translatedText) return data.responseData.translatedText;
     } catch(e) {}
     return text;
   }
@@ -226,14 +284,12 @@
         });
         setStatus('m-news', true);
         renderNews();
-
-        // 全部 10 条依次翻译
         for (let i = 0; i < NEWS.length; i++) {
           if (!/[\u4e00-\u9fa5]/.test(NEWS[i].title)) {
             const zh = await translateToChinese(NEWS[i].title);
             if (zh) NEWS[i].title = zh;
             renderNews();
-            await new Promise(r => setTimeout(r, 300)); // 错开请求，防止限流
+            await new Promise(r => setTimeout(r, 300));
           }
         }
         return;
@@ -251,50 +307,54 @@
     el.innerText = ok?'连接正常':'连接失败';
   }
 
+  // ===== 行业排名渲染 =====
+  function renderSectorRank() {
+    document.getElementById('sectorRank').innerHTML = SECTOR_RS.map((s,i)=>`
+      <div style="display:flex;align-items:center;margin-bottom:4px;">
+        <span style="width:18px;color:#8f9eb9;">${i+1}</span>
+        <span style="width:70px;">${s.name}</span>
+        <div class="progress-bar" style="flex:1;margin:0 6px;"><div class="progress-fill" style="width:${s.rs}%;"></div></div>
+        <span style="width:28px;text-align:right;font-family:monospace;">${s.rs}</span>
+      </div>
+    `).join('');
+  }
+
+  // ===== 市场情绪 =====
+  function updateSentiment(btcChg) {
+    const fgi = Math.min(95, Math.max(10, Math.round(50 + (btcChg||0)*5 + Math.random()*8)));
+    document.getElementById('fgi').innerText = fgi;
+    document.getElementById('fgiBar').style.width = fgi + '%';
+    const adv = (Math.round(1.2 + (fgi/100)*2.0)).toFixed(1);
+    document.getElementById('advdec').innerText = adv + ' : 1';
+    const exp = Math.min(100, Math.round(30 + fgi*0.65));
+    document.getElementById('exposure').innerText = exp + '%';
+  }
+
+  // ===== 动态AI建议 =====
+  function updateAiAdvice(btcChg) {
+    const chg = btcChg || 0;
+    let bias = '震荡';
+    if(chg > 2) bias = '偏多';
+    else if(chg < -2) bias = '偏空';
+    const suggestion = bias === '偏多' ? '可适度加仓科技股与加密资产，设置移动止损保护利润。' :
+                       bias === '偏空' ? '控制仓位，关注黄金与美元避险，避免追高。' :
+                       '轻仓观望，等待明确突破信号再介入。';
+    document.getElementById('aiDynamic').innerHTML = `
+      <p><strong>当前市场情绪：</strong>${bias}（比特币24h涨跌 ${chg>=0?'+':''}${chg.toFixed(2)}%）</p>
+      <p><strong>仓位建议：</strong>${suggestion}</p>
+      <p><strong>重点板块：</strong>半导体、软件、互联网 RS 排名领先。</p>
+    `;
+  }
+
+  // ===== 实时行情 =====
+  let countdown = 60, timer = null;
+  function manualRefresh() { updatePrices(); updateNews(); countdown = 60; }
+
   async function updatePrices(){
+    let btcChg = 0;
     try {
       const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true');
       const d = await r.json();
       if(d.bitcoin){
-        const chg = d.bitcoin.usd_24h_change.toFixed(2);
-        document.getElementById('btc').innerHTML = d.bitcoin.usd.toLocaleString() + ` <span class="${chg>=0?'up':'down'}">${chg>=0?'+':''}${chg}%</span>`;
-        setStatus('m-btc', true);
-      } else setStatus('m-btc', false);
-    } catch(e){ setStatus('m-btc', false); }
-
-    try {
-      const r = await fetch('https://open.er-api.com/v6/latest/USD');
-      const d = await r.json();
-      if(d.rates){
-        document.getElementById('fx-eur').innerText = (1/d.rates.EUR).toFixed(4);
-        document.getElementById('fx-jpy').innerText = d.rates.JPY.toFixed(2);
-        setStatus('m-fx', true);
-      } else setStatus('m-fx', false);
-    } catch(e){ setStatus('m-fx', false); }
-
-    try {
-      const r = await fetch('https://api.gold-api.com/price/XAU');
-      const d = await r.json();
-      if(d && d.price) {
-        document.getElementById('gold').innerText = '$' + d.price.toLocaleString();
-        setStatus('m-gold', true);
-      } else throw new Error('no price');
-    } catch(e){
-      document.getElementById('gold').innerText = '$3,680 (参考)';
-      setStatus('m-gold', false);
-    }
-
-    const now = new Date();
-    document.getElementById('updateTime').innerText = `更新 ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
-  }
-
-  renderStocks();
-  NEWS = fallbackNews();
-  renderNews();
-  updatePrices();
-  updateNews();
-  setInterval(updatePrices, 60000);
-  setInterval(updateNews, 300000);
-</script>
-</body>
-</html>
+        btcChg = d.bitcoin.usd_24h_change;
+        document.getElementById('btc').innerHTML = d.bitcoin.usd.toLocaleString() + ` <span class="${btcChg>=0?'up':'down'}">${btcChg>

@@ -209,7 +209,7 @@
         return data.responseData.translatedText;
       }
     } catch(e) {}
-    return text; // 翻译失败保留英文
+    return text;
   }
 
   async function updateNews() {
@@ -218,7 +218,6 @@
       const res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rssUrl));
       const data = await res.json();
       if(data && data.items && data.items.length > 0) {
-        // 先显示英文，逐步翻译成中文
         const items = data.items.slice(0, 10);
         NEWS = items.map(item => {
           const d = new Date(item.pubDate);
@@ -227,11 +226,15 @@
         });
         setStatus('m-news', true);
         renderNews();
-        // 异步翻译前几条（避免请求过多）
-        for (let i = 0; i < Math.min(5, NEWS.length); i++) {
-          const zh = await translateToChinese(NEWS[i].title);
-          NEWS[i].title = zh;
-          renderNews();
+
+        // 全部 10 条依次翻译
+        for (let i = 0; i < NEWS.length; i++) {
+          if (!/[\u4e00-\u9fa5]/.test(NEWS[i].title)) {
+            const zh = await translateToChinese(NEWS[i].title);
+            if (zh) NEWS[i].title = zh;
+            renderNews();
+            await new Promise(r => setTimeout(r, 300)); // 错开请求，防止限流
+          }
         }
         return;
       }

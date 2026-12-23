@@ -201,24 +201,41 @@
     document.getElementById('newsStatus').innerText = `显示 ${list.length} 条`;
   }
 
+  async function translateToChinese(text) {
+    try {
+      const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=en|zh-CN`);
+      const data = await res.json();
+      if(data && data.responseData && data.responseData.translatedText) {
+        return data.responseData.translatedText;
+      }
+    } catch(e) {}
+    return text; // 翻译失败保留英文
+  }
+
   async function updateNews() {
-    // 用 RSS2JSON 拉取 Yahoo Finance 最新财经 RSS
     try {
       const rssUrl = 'https://feeds.finance.yahoo.com/rss/2.0/headline?s=^GSPC,GC=F,BTC-USD&region=US&lang=en-US';
       const res = await fetch('https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent(rssUrl));
       const data = await res.json();
       if(data && data.items && data.items.length > 0) {
-        NEWS = data.items.slice(0, 10).map(item => {
+        // 先显示英文，逐步翻译成中文
+        const items = data.items.slice(0, 10);
+        NEWS = items.map(item => {
           const d = new Date(item.pubDate);
           const t = `${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-          return { time: t, source: 'Yahoo Finance', title: item.title };
+          return { time: t, source: 'Yahoo', title: item.title };
         });
         setStatus('m-news', true);
         renderNews();
+        // 异步翻译前几条（避免请求过多）
+        for (let i = 0; i < Math.min(5, NEWS.length); i++) {
+          const zh = await translateToChinese(NEWS[i].title);
+          NEWS[i].title = zh;
+          renderNews();
+        }
         return;
       }
     } catch(e) {}
-    // 如果失败，使用今日日期的兜底新闻
     NEWS = fallbackNews();
     setStatus('m-news', false);
     renderNews();
@@ -232,7 +249,6 @@
   }
 
   async function updatePrices(){
-    // 比特币
     try {
       const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true');
       const d = await r.json();
@@ -243,7 +259,6 @@
       } else setStatus('m-btc', false);
     } catch(e){ setStatus('m-btc', false); }
 
-    // 外汇
     try {
       const r = await fetch('https://open.er-api.com/v6/latest/USD');
       const d = await r.json();
@@ -254,7 +269,6 @@
       } else setStatus('m-fx', false);
     } catch(e){ setStatus('m-fx', false); }
 
-    // 黄金 (gold-api)
     try {
       const r = await fetch('https://api.gold-api.com/price/XAU');
       const d = await r.json();
@@ -277,7 +291,7 @@
   updatePrices();
   updateNews();
   setInterval(updatePrices, 60000);
-  setInterval(updateNews, 300000); // 每5分钟拉一次新闻
+  setInterval(updateNews, 300000);
 </script>
 </body>
 </html>

@@ -3,7 +3,8 @@ import json
 import os
 import datetime
 
-TG_TOKEN = os.environ.get("TG_TOKEN", "")
+# 自动清理 Token 里的换行、空格
+TG_TOKEN = os.environ.get("TG_TOKEN", "").strip().replace("\n", "").replace("\r", "").replace(" ", "")
 TG_CHAT = "8144240563"
 
 def send_telegram(msg):
@@ -38,8 +39,6 @@ def get_forex():
         "USD/JPY": r.get("JPY", 0),
         "GBP/USD": 1 / r.get("GBP", 1),
         "AUD/USD": 1 / r.get("AUD", 1),
-        "USD/CHF": r.get("CHF", 0),
-        "USD/CAD": r.get("CAD", 0),
         "USD/CNH": r.get("CNH", 0)
     }
 
@@ -53,20 +52,10 @@ def get_btc():
         return data["bitcoin"].get("usd"), data["bitcoin"].get("usd_24h_change", 0)
     return None, 0
 
-def analyze_trend(price, ma_short, ma_long):
-    if price > ma_short > ma_long:
-        return "多头 (回调做多)"
-    elif price < ma_short < ma_long:
-        return "空头 (反弹做空)"
-    else:
-        return "震荡 (观望)"
-
 def main():
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
-    lines = [f"📊 5分钟全能监控 | {now}"]
-    lines.append("──────────")
+    lines = [f"📊 5分钟全能监控 | {now}", "──────────"]
 
-    # 外汇
     fx = get_forex()
     if fx:
         lines.append("💱 全球外汇")
@@ -79,12 +68,9 @@ def main():
         lines.append("⚠️ 外汇数据暂不可用")
 
     lines.append("──────────")
-
-    # 黄金
     gold = get_gold()
     if gold:
         lines.append(f"🥇 XAU/USD: ${gold:.2f}")
-        # 简易趋势参考
         if gold > 2350:
             lines.append("📈 黄金高位，关注压力位回调风险")
         else:
@@ -93,8 +79,6 @@ def main():
         lines.append("⚠️ 黄金数据暂不可用")
 
     lines.append("──────────")
-
-    # 比特币
     btc, chg = get_btc()
     if btc:
         sign = "+" if chg and chg >= 0 else ""
@@ -108,7 +92,6 @@ def main():
 
     lines.append("──────────")
     lines.append("⚠️ 仅供参考，严格止损，不构成投资建议")
-
     send_telegram("\n".join(lines))
 
 if __name__ == "__main__":

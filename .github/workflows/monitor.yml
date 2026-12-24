@@ -1,8 +1,8 @@
-name: 24h Forex Gold Monitor
+name: 5m Forex Gold BTC Monitor
 
 on:
   schedule:
-    - cron: '*/30 * * * *'
+    - cron: '*/5 * * * *'
   workflow_dispatch:
 
 jobs:

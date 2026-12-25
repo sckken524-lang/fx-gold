@@ -4,6 +4,7 @@ import json
 import os
 import datetime
 import xml.etree.ElementTree as ET
+import time
 
 TG_TOKEN = os.environ.get("TG_TOKEN", "").strip().replace("\n", "").replace("\r", "").replace(" ", "")
 TG_CHAT = "8144240563"
@@ -25,7 +26,7 @@ def send_telegram(msg):
 def fetch_json(url):
     try:
         req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
-        with urllib.request.urlopen(req, timeout=12) as r:
+        with urllib.request.urlopen(req, timeout=15) as r:
             return json.loads(r.read().decode())
     except Exception as e:
         print("接口失败:", url, e)
@@ -65,7 +66,7 @@ def get_news():
     try:
         url = "https://feeds.finance.yahoo.com/rss/2.0/headline?s=^GSPC,GC=F,BTC-USD,EURUSD=X&region=US&lang=en-US"
         req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
-        with urllib.request.urlopen(req, timeout=12) as r:
+        with urllib.request.urlopen(req, timeout=15) as r:
             xml_data = r.read()
         root = ET.fromstring(xml_data)
         items = root.findall(".//item")[:3]
@@ -77,11 +78,8 @@ def get_news():
 def gemini_analyze(summary_text):
     if not GEMINI_KEY:
         return "（未配置 GEMINI_API_KEY，跳过 AI 分析）"
-    try:
-        print("Gemini Key 长度:", len(GEMINI_KEY))
-        # 最稳的自动指向最新 Flash 的模型名
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={GEMINI_KEY}"
-        prompt = f"""你是一个专业金融分析师。请根据下面的实时市场数据，用中文简洁分析：
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={GEMINI_KEY}"
+    prompt = f"""你是一个专业金融分析师。请根据下面的实时市场数据，用中文简洁分析：
 1. 今天主要资产为什么涨/跌？原因是什么？
 2. 重点影响是什么？风险在哪？
 3. 一句话操作建议（仅供参考）。
@@ -90,21 +88,24 @@ def gemini_analyze(summary_text):
 {summary_text}
 
 请控制在 200 字以内，分3点回答。"""
-        payload = json.dumps({
-            "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.4, "maxOutputTokens": 500}
-        }).encode('utf-8')
-        req = urllib.request.Request(url, data=payload, headers={'Content-Type':'application/json'})
-        with urllib.request.urlopen(req, timeout=20) as r:
-            res = json.loads(r.read().decode())
-            print("Gemini 原始返回:", str(res)[:300])  # 只打印前300字符，避免日志太长
-            return res['candidates'][0]['content']['parts'][0]['text']
-    except urllib.error.HTTPError as he:
-        print("Gemini HTTP错误:", he.code, he.read().decode()[:300])
-        return f"（AI 分析暂不可用，HTTP {he.code}）"
-    except Exception as e:
-        print("Gemini 失败:", e)
-        return "（AI 分析暂不可用，稍后重试）"
+    payload = json.dumps({
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {"temperature": 0.4, "maxOutputTokens": 500}
+    }).encode('utf-8')
+
+    for attempt in range(2):  # 最多重试 2 次
+        try:
+            print(f"Gemini 尝试第 {attempt+1} 次...")
+            req = urllib.request.Request(url, data=payload, headers={'Content-Type':'application/json'})
+            with urllib.request.urlopen(req, timeout=60) as r:  # 加长到60秒
+                res = json.loads(r.read().decode())
+                print("Gemini 成功返回")
+                return res['candidates'][0]['content']['parts'][0]['text']
+        except Exception as e:
+            print(f"Gemini 第 {attempt+1} 次失败:", e)
+            if attempt == 0:
+                time.sleep(3)  # 等3秒再试
+    return "（AI 分析超时，稍后自动重试）"
 
 def main():
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")

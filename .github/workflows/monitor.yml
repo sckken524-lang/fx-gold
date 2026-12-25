@@ -16,4 +16,5 @@ jobs:
       - name: Run monitor
         env:
           TG_TOKEN: ${{ secrets.TG_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: python monitor.py

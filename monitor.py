@@ -7,6 +7,7 @@ import xml.etree.ElementTree as ET
 
 TG_TOKEN = os.environ.get("TG_TOKEN", "").strip().replace("\n", "").replace("\r", "").replace(" ", "")
 TG_CHAT = "8144240563"
+GEMINI_KEY = os.environ.get("GEMINI_API_KEY", "").strip()
 
 def send_telegram(msg):
     if not TG_TOKEN:
@@ -21,10 +22,10 @@ def send_telegram(msg):
     except Exception as e:
         print("发送失败:", e)
 
-def fetch_json(url):
+def fetch_json(url, method='GET', data=None, headers=None):
     try:
-        req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
-        with urllib.request.urlopen(req, timeout=12) as r:
+        req = urllib.request.Request(url, data=data, headers=headers or {'User-Agent':'Mozilla/5.0'}, method=method)
+        with urllib.request.urlopen(req, timeout=15) as r:
             return json.loads(r.read().decode())
     except Exception as e:
         print("接口失败:", url, e)
@@ -32,8 +33,7 @@ def fetch_json(url):
 
 def get_forex():
     data = fetch_json("https://open.er-api.com/v6/latest/USD")
-    if not data or "rates" not in data:
-        return {}
+    if not data or "rates" not in data: return {}
     r = data["rates"]
     return {
         "EUR/USD": 1 / r.get("EUR", 1),
@@ -69,14 +69,36 @@ def get_news():
             xml_data = r.read()
         root = ET.fromstring(xml_data)
         items = root.findall(".//item")[:3]
-        titles = []
-        for item in items:
-            title = item.find("title").text
-            titles.append(title)
-        return titles
+        return [item.find("title").text for item in items]
     except Exception as e:
         print("新闻抓取失败:", e)
         return []
+
+def gemini_analyze(summary_text):
+    if not GEMINI_KEY:
+        return "（未配置 GEMINI_API_KEY，跳过 AI 分析）"
+    try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={GEMINI_KEY}"
+        prompt = f"""你是一个专业金融分析师。请根据下面的实时市场数据，用中文简洁分析：
+1. 今天主要资产为什么涨/跌？原因是什么？
+2. 重点影响是什么？风险在哪？
+3. 一句话操作建议（仅供参考）。
+
+数据：
+{summary_text}
+
+请控制在 200 字以内，分3点回答。"""
+        payload = json.dumps({
+            "contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"temperature": 0.4, "maxOutputTokens": 500}
+        }).encode('utf-8')
+        req = urllib.request.Request(url, data=payload, headers={'Content-Type':'application/json'})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            res = json.loads(r.read().decode())
+            return res['candidates'][0]['content']['parts'][0]['text']
+    except Exception as e:
+        print("Gemini 失败:", e)
+        return "（AI 分析暂不可用，稍后重试）"
 
 def main():
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
@@ -100,58 +122,56 @@ def main():
     gold = get_gold()
     if gold:
         lines.append(f"🥇 XAU/USD: ${gold:.2f}")
-        if gold > 2350:
-            lines.append("📈 黄金高位，关注压力位回调风险")
-        else:
-            lines.append("📉 黄金低位，关注支撑位反弹机会")
     else:
         lines.append("⚠️ 黄金数据暂不可用")
 
     lines.append("──────────")
 
-    # 比特币
+    # BTC
     btc, chg = get_btc()
     if btc:
         sign = "+" if chg and chg >= 0 else ""
         lines.append(f"₿ BTC: ${btc:,.0f} ({sign}{chg:.2f}%)")
-        if chg and chg > 3:
-            lines.append("🚀 比特币短线强势，注意追高风险")
-        elif chg and chg < -3:
-            lines.append("💥 比特币短线急跌，关注反弹机会")
     else:
         lines.append("⚠️ 比特币数据暂不可用")
 
     lines.append("──────────")
 
     # 美股4大指数
-    indices = [
-        ("道琼斯", "^DJI"),
-        ("纳斯达克", "^IXIC"),
-        ("标普500", "^GSPC"),
-        ("罗素2000", "^RUT")
-    ]
+    indices = [("道琼斯","^DJI"),("纳斯达克","^IXIC"),("标普500","^GSPC"),("罗素2000","^RUT")]
     lines.append("🇺🇸 美股4大指数")
+    idx_summary = []
     for name, sym in indices:
         price, pct = get_stock_index(sym)
         if price:
             sign = "+" if pct and pct >= 0 else ""
             lines.append(f"{name}: {price:,.0f} ({sign}{pct:.2f}%)")
+            idx_summary.append(f"{name} {pct:.2f}%")
         else:
             lines.append(f"{name}: 数据暂不可用")
 
     lines.append("──────────")
 
-    # 财经新闻（英文，翻译留给后续或用简短提示）
+    # 新闻
     news = get_news()
     if news:
         lines.append("📰 财经快讯")
         for t in news:
             lines.append(f"• {t[:60]}...")
-    else:
-        lines.append("📰 新闻暂不可用")
 
+    # 构造给 AI 的数据摘要
+    ai_data = f"""
+外汇: {json.dumps(fx, ensure_ascii=False)}
+黄金: {gold}
+比特币: {btc} ({chg:.2f}%)
+美股指数: {', '.join(idx_summary)}
+新闻: {news}
+"""
     lines.append("──────────")
-    lines.append("⚠️ 仅供参考，严格止损，不构成投资建议")
+    lines.append("🤖 AI 分析涨跌原因：")
+    lines.append(gemini_analyze(ai_data))
+    lines.append("──────────")
+    lines.append("⚠️ 仅供参考，不构成投资建议")
 
     send_telegram("\n".join(lines))
 

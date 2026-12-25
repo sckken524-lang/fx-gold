@@ -22,10 +22,10 @@ def send_telegram(msg):
     except Exception as e:
         print("发送失败:", e)
 
-def fetch_json(url, method='GET', data=None, headers=None):
+def fetch_json(url):
     try:
-        req = urllib.request.Request(url, data=data, headers=headers or {'User-Agent':'Mozilla/5.0'}, method=method)
-        with urllib.request.urlopen(req, timeout=15) as r:
+        req = urllib.request.Request(url, headers={'User-Agent':'Mozilla/5.0'})
+        with urllib.request.urlopen(req, timeout=12) as r:
             return json.loads(r.read().decode())
     except Exception as e:
         print("接口失败:", url, e)
@@ -78,7 +78,7 @@ def gemini_analyze(summary_text):
     if not GEMINI_KEY:
         return "（未配置 GEMINI_API_KEY，跳过 AI 分析）"
     try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key={GEMINI_KEY}"
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_KEY}"
         prompt = f"""你是一个专业金融分析师。请根据下面的实时市场数据，用中文简洁分析：
 1. 今天主要资产为什么涨/跌？原因是什么？
 2. 重点影响是什么？风险在哪？
@@ -104,7 +104,6 @@ def main():
     now = datetime.datetime.now().strftime("%Y-%m-%d %H:%M")
     lines = [f"📊 5分钟全能监控 | {now}", "──────────"]
 
-    # 外汇
     fx = get_forex()
     if fx:
         lines.append("💱 全球外汇")
@@ -117,8 +116,6 @@ def main():
         lines.append("⚠️ 外汇数据暂不可用")
 
     lines.append("──────────")
-
-    # 黄金
     gold = get_gold()
     if gold:
         lines.append(f"🥇 XAU/USD: ${gold:.2f}")
@@ -126,8 +123,6 @@ def main():
         lines.append("⚠️ 黄金数据暂不可用")
 
     lines.append("──────────")
-
-    # BTC
     btc, chg = get_btc()
     if btc:
         sign = "+" if chg and chg >= 0 else ""
@@ -136,8 +131,6 @@ def main():
         lines.append("⚠️ 比特币数据暂不可用")
 
     lines.append("──────────")
-
-    # 美股4大指数
     indices = [("道琼斯","^DJI"),("纳斯达克","^IXIC"),("标普500","^GSPC"),("罗素2000","^RUT")]
     lines.append("🇺🇸 美股4大指数")
     idx_summary = []
@@ -151,15 +144,12 @@ def main():
             lines.append(f"{name}: 数据暂不可用")
 
     lines.append("──────────")
-
-    # 新闻
     news = get_news()
     if news:
         lines.append("📰 财经快讯")
         for t in news:
             lines.append(f"• {t[:60]}...")
 
-    # 构造给 AI 的数据摘要
     ai_data = f"""
 外汇: {json.dumps(fx, ensure_ascii=False)}
 黄金: {gold}

@@ -78,8 +78,9 @@ def gemini_analyze(summary_text):
     if not GEMINI_KEY:
         return "（未配置 GEMINI_API_KEY，跳过 AI 分析）"
     try:
-        # 用最稳的 gemini-2.0-flash 模型
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GEMINI_KEY}"
+        print("Gemini Key 长度:", len(GEMINI_KEY))
+        # 最稳的自动指向最新 Flash 的模型名
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent?key={GEMINI_KEY}"
         prompt = f"""你是一个专业金融分析师。请根据下面的实时市场数据，用中文简洁分析：
 1. 今天主要资产为什么涨/跌？原因是什么？
 2. 重点影响是什么？风险在哪？
@@ -96,7 +97,11 @@ def gemini_analyze(summary_text):
         req = urllib.request.Request(url, data=payload, headers={'Content-Type':'application/json'})
         with urllib.request.urlopen(req, timeout=20) as r:
             res = json.loads(r.read().decode())
+            print("Gemini 原始返回:", str(res)[:300])  # 只打印前300字符，避免日志太长
             return res['candidates'][0]['content']['parts'][0]['text']
+    except urllib.error.HTTPError as he:
+        print("Gemini HTTP错误:", he.code, he.read().decode()[:300])
+        return f"（AI 分析暂不可用，HTTP {he.code}）"
     except Exception as e:
         print("Gemini 失败:", e)
         return "（AI 分析暂不可用，稍后重试）"

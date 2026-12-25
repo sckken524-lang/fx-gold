@@ -78,7 +78,8 @@ def gemini_analyze(summary_text):
     if not GEMINI_KEY:
         return "（未配置 GEMINI_API_KEY，跳过 AI 分析）"
     try:
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={GEMINI_KEY}"
+        # 用最稳的 gemini-2.0-flash 模型
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={GEMINI_KEY}"
         prompt = f"""你是一个专业金融分析师。请根据下面的实时市场数据，用中文简洁分析：
 1. 今天主要资产为什么涨/跌？原因是什么？
 2. 重点影响是什么？风险在哪？

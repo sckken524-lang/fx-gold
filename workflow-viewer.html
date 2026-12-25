@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI 模型服务 · 实时监控中心</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0b1120; color: #e2e8f0; font-family: system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; font-size: 14px; padding: 16px; }
+  .wrap { max-width: 800px; margin: auto; }
+  h1 { font-size: 18px; margin-bottom: 6px; color: #b9d0ff; display: flex; align-items: center; gap: 8px; }
+  .sub { color: #8f9eb9; font-size: 12px; margin-bottom: 16px; }
+
+  .live-dot { width: 10px; height: 10px; background: #22c55e; border-radius: 50%; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(34,197,94,.7)} 70%{box-shadow:0 0 0 10px rgba(34,197,94,0)} 100%{box-shadow:0 0 0 0 rgba(34,197,94,0)} }
+  .live-text { color: #16a34a; font-weight: 700; animation: blink 1.2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.45} }
+
+  .card { background: #121928; border: 1px solid #2d3a5e; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .card h2 { font-size: 14px; color: #8db3ff; margin-bottom: 10px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .provider { background: #0f172a; border: 1px solid #26334a; border-radius: 10px; padding: 12px; }
+  .provider .name { font-weight: 700; font-size: 14px; margin-bottom: 4px; }
+  .provider .status { font-size: 12px; font-weight: 600; }
+  .provider .meta { font-size: 11px; color: #8f9eb9; margin-top: 4px; }
+  .ok { color: #6fcf97; } .fail { color: #f87171; } .warn { color: #fbbf24; }
+
+  .monitor { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #1f2c46; font-size: 12px; }
+  .monitor:last-child { border-bottom: 0; }
+
+  .btn { background: #2563eb; color: #fff; border: none; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+  .small { font-size: 11px; color: #8f9eb9; }
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th,td { border: 1px solid #26334a; padding: 6px; text-align: left; }
+  th { background: #162033; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1><span class="live-dot"></span><span class="live-text">LIVE</span> AI 模型服务 · 实时监控中心</h1>
+  <div class="sub">纯前端实时探测各 AI 服务商连通性 · 每 60 秒自动刷新</div>
+
+  <div class="card">
+    <h2>🖥️ 系统监控</h2>
+    <div class="monitor"><span>OpenAI API 连通性</span><span id="m-openai" class="warn">检测中...</span></div>
+    <div class="monitor"><span>Anthropic API 连通性</span><span id="m-anthropic" class="warn">检测中...</span></div>
+    <div class="monitor"><span>Google Gemini 连通性</span><span id="m-google" class="warn">检测中...</span></div>
+    <div class="monitor"><span>xAI Grok 连通性</span><span id="m-xai" class="warn">检测中...</span></div>
+    <div class="monitor"><span>页面状态</span><span class="ok">正常运行</span></div>
+    <div style="margin-top:10px;display:flex;align-items:center;gap:10px;">
+      <button class="btn" onclick="refreshAll()">🔄 立即刷新</button>
+      <span class="small">下次自动刷新：<span id="countdown">60</span>s</span>
+      <span class="small" id="lastUpdate">--:--</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>🏢 服务商状态 & 模型列表</h2>
+    <div id="providers" class="grid2"></div>
+  </div>
+
+  <div class="card">
+    <h2>📋 检测详情</h2>
+    <table>
+      <thead><tr><th>服务商</th><th>检测端点</th><th>结果</th><th>延迟</th></tr></thead>
+      <tbody id="detailBody"></tbody>
+    </table>
+    <div class="small" style="margin-top:8px;">注：部分服务商需要 API Key 才能拉取模型列表，此处仅检测公开端点连通性，仅作状态参考。</div>
+  </div>
+
+</div>
+
+<script>
+const PROVIDERS = [
+  { id:'openai', name:'OpenAI', url:'https://api.openai.com/v1/models', requiresAuth:true },
+  { id:'anthropic', name:'Anthropic', url:'https://api.anthropic.com/v1/models', requiresAuth:true },
+  { id:'google', name:'Google Gemini', url:'https://generativelanguage.googleapis.com/v1beta/models', requiresAuth:true },
+  { id:'xai', name:'xAI Grok', url:'https://api.x.ai/v1/models', requiresAuth:true }
+];
+
+let countdown = 60, timer = null;
+
+async function probe(provider) {
+  const start = performance.now();
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(provider.url, { method:'GET', signal: controller.signal });
+    clearTimeout(timeout);
+    const ms = Math.round(performance.now() - start);
+    const reachable = res.status < 500;
+    return { reachable, status: res.status, ms };
+  } catch(e) {
+    return { reachable:false, status:'ERR', ms: Math.round(performance.now()-start) };
+  }
+}
+
+function setMonitor(id, reachable) {
+  const el = document.getElementById('m-'+id);
+  el.className = reachable ? 'ok' : 'fail';
+  el.innerText = reachable ? '连接正常' : '连接失败';
+}
+
+function renderProviders(results) {
+  const box = document.getElementById('providers');
+  const detail = document.getElementById('detailBody');
+  box.innerHTML = '';
+  detail.innerHTML = '';
+
+  PROVIDERS.forEach(p => {
+    const r = results[p.id];
+    const statusText = r.reachable ? '✅ 在线' : '❌ 不可达';
+    const statusCls = r.reachable ? 'ok' : 'fail';
+    const authText = p.requiresAuth ? '需要 API Key 才能获取完整模型列表' : '公开端点';
+
+    box.innerHTML += `
+      <div class="provider">
+        <div class="name">${p.name}</div>
+        <div class="status ${statusCls}">${statusText}</div>
+        <div class="meta">${authText}</div>
+        <div class="meta">HTTP ${r.status} · ${r.ms}ms</div>
+      </div>
+    `;
+
+    detail.innerHTML += `
+      <tr>
+        <td>${p.name}</td>
+        <td style="word-break:break-all;font-size:10px;">${p.url}</td>
+        <td class="${statusCls}">${r.reachable ? '可达' : '失败'} (${r.status})</td>
+        <td>${r.ms}ms</td>
+      </tr>
+    `;
+
+    setMonitor(p.id, r.reachable);
+  });
+}
+
+async function refreshAll() {
+  countdown = 60;
+  const results = {};
+  await Promise.all(PROVIDERS.map(async p => {
+    results[p.id] = await probe(p);
+  }));
+  renderProviders(results);
+  const now = new Date();
+  document.getElementById('lastUpdate').innerText = `上次更新 ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+}
+
+function startCountdown() {
+  clearInterval(timer);
+  timer = setInterval(()=>{
+    countdown--;
+    document.getElementById('countdown').innerText = countdown;
+    if(countdown <= 0){ countdown = 60; refreshAll(); }
+  }, 1000);
+}
+
+refreshAll();
+startCountdown();
+</script>
+</body>
+</html>

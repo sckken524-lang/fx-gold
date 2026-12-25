@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinceptTerminal · 金融分析终端介绍</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0b1120; color: #e2e8f0; font-family: system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; font-size: 14px; line-height: 1.6; padding: 16px; }
+  .wrap { max-width: 800px; margin: auto; }
+
+  h1 { font-size: 20px; color: #b9d0ff; margin-bottom: 6px; }
+  .sub { color: #8f9eb9; font-size: 12px; margin-bottom: 18px; }
+
+  .section { background: #101b2b; border: 1px solid #2d4370; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .section h2 { font-size: 15px; color: #8db3ff; margin-bottom: 10px; }
+
+  .tag { display: inline-block; background: #1e2b44; color: #8db3ff; border-radius: 20px; padding: 2px 10px; font-size: 11px; margin: 3px 4px 3px 0; }
+  .tag.green { background: #14532d; color: #6fcf97; }
+  .tag.yellow { background: #78350f; color: #fbbf24; }
+  .tag.purple { background: #4c1d95; color: #ddd6fe; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { background: #121928; border: 1px solid #2d3a5e; border-radius: 12px; padding: 12px; }
+  .card b { display: block; font-size: 13px; margin-bottom: 4px; color: #e5e9f0; }
+  .card small { color: #8f9eb9; font-size: 11px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { border: 1px solid #26334a; padding: 6px 8px; text-align: left; }
+  th { background: #162033; color: #f1f5f9; }
+
+  .warn { border: 1px solid #594a2d; background: #211d16; color: #d7c39a; border-radius: 12px; padding: 12px; font-size: 12px; }
+  .footer { text-align: center; color: #71809b; font-size: 11px; margin-top: 20px; }
+
+  .btn { display: inline-block; background: #2563eb; color: white; text-decoration: none; padding: 8px 14px; border-radius: 8px; font-size: 12px; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>📊 FinceptTerminal · 金融分析终端</h1>
+  <div class="sub">开源跨平台金融桌面应用（彭博终端风格）· 功能概览</div>
+
+  <div class="section">
+    <h2>🎯 一句话定位</h2>
+    <p>集成实时市场数据、交互式图表、投资组合管理与 AI 辅助研究工具的跨平台金融分析桌面应用，助力数据驱动的投资决策。</p>
+    <div style="margin-top:8px;">
+      <span class="tag">彭博终端</span>
+      <span class="tag">金融</span>
+      <span class="tag">投资研究</span>
+      <span class="tag">机器学习</span>
+      <span class="tag">量化金融</span>
+      <span class="tag">算法交易</span>
+      <span class="tag">AI 代理</span>
+      <span class="tag">开源</span>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>🧩 核心功能</h2>
+    <div class="grid2">
+      <div class="card"><b>📈 实时市场数据</b><small>股票、外汇、商品、指数等实时行情</small></div>
+      <div class="card"><b>📊 交互式图表</b><small>K线、均线、技术指标可视化</small></div>
+      <div class="card"><b>💼 投资组合管理</b><small>持仓跟踪、盈亏分析、风险指标</small></div>
+      <div class="card"><b>🤖 AI 辅助研究</b><small>AI 代理做数据整理、异常识别与研究</small></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>🛠️ 技术特性</h2>
+    <table>
+      <tr><th>项目</th><th>说明</th></tr>
+      <tr><td>开发语言</td><td>C++（高性能桌面端）</td></tr>
+      <tr><td>平台</td><td>跨平台桌面（Windows / macOS / Linux）</td></tr>
+      <tr><td>GitHub 星标</td><td>约 35,000 星</td></tr>
+      <tr><td>定位</td><td>开源彭博终端替代方案</td></tr>
+      <tr><td>更新频率</td><td>活跃维护</td></tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>⚖️ 与传统终端对比</h2>
+    <table>
+      <tr><th>特性</th><th>FinceptTerminal</th><th>彭博终端</th></tr>
+      <tr><td>费用</td><td>免费开源</td><td>高额订阅</td></tr>
+      <tr><td>部署</td><td>本地桌面</td><td>专业终端</td></tr>
+      <tr><td>AI 研究</td><td>内置 AI 代理</td><td>有限</td></tr>
+      <tr><td>数据源</td><td>可自接</td><td>彭博专有</td></tr>
+    </table>
+  </div>
+
+  <div class="section">
+    <h2>📱 手机能用吗？</h2>
+    <p>FinceptTerminal 是<b>桌面端 C++ 应用</b>，不能直接在手机浏览器里跑。但它的思路（实时行情 + 图表 + 组合 + AI 研究）可以借鉴到您现有的手机网页终端里。</p>
+  </div>
+
+  <div class="warn">
+    ⚠️ 本页面仅用于介绍 GitHub 项目 FinceptTerminal，不是实时行情页面。如需看实时外汇/黄金，请访问您的 forex.html 和 monitor.html。
+  </div>
+
+  <div style="text-align:center;">
+    <a class="btn" href="https://github.com/Fincept-Corporation/FinceptTerminal" target="_blank">查看 GitHub 原项目 ↗</a>
+  </div>
+
+  <div class="footer">FINCEPTTERMINAL · 开源金融分析桌面终端介绍页</div>
+
+</div>
+</body>
+</html>

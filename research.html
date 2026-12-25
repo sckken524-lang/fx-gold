@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>全球市场 AI 分析师｜研究工作台（实盘版）</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2d;--panel2:#172238;--line:#26334d;--text:#edf3ff;--muted:#91a0ba;--cyan:#55d6d0;--green:#4bd39a;--red:#ff7d8a;--amber:#f5c46a;--blue:#83a9ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#1b3154 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.55 Inter,"PingFang SC","Microsoft YaHei",sans-serif}
+.wrap{max-width:1240px;margin:auto;padding:28px 22px 60px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:28px}.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#55d6d0,#477cf5);display:grid;place-items:center;color:#07111f;font-weight:900;font-size:20px}.eyebrow{color:var(--cyan);font-size:11px;letter-spacing:2px;text-transform:uppercase}.brand h1{font-size:20px;margin:2px 0 0}.topright{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.pill{border:1px solid var(--line);border-radius:99px;padding:7px 12px;color:var(--muted);font-size:12px}.pill.live{color:var(--amber);border-color:#66502a}.btn{border:1px solid #365078;background:#203454;color:#eaf2ff;border-radius:10px;padding:9px 13px;cursor:pointer}.btn:hover{background:#2a456d}.hero{display:flex;justify-content:space-between;align-items:end;gap:24px;margin:18px 0 22px}.hero h2{font-size:30px;line-height:1.2;margin:7px 0}.hero p{color:var(--muted);margin:0;max-width:700px}.date{text-align:right;color:var(--muted);font-size:12px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}.card{background:linear-gradient(180deg,rgba(23,34,56,.96),rgba(18,26,45,.96));border:1px solid var(--line);border-radius:16px;padding:17px;min-width:0}.metric-label{font-size:12px;color:var(--muted)}.metric{font-size:25px;font-weight:750;margin:8px 0 3px}.change{font-size:12px}.up{color:var(--green)}.down{color:var(--red)}.neutral{color:var(--amber)}.section{margin-top:25px}.sectionhead{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.sectionhead h3{margin:0;font-size:17px}.hint{color:var(--muted);font-size:12px}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab{padding:7px 12px;border:1px solid var(--line);background:#111a2c;color:var(--muted);border-radius:9px;cursor:pointer;font-size:12px}.tab.active{background:#1c3b4a;color:var(--cyan);border-color:#347078}.two{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}.table{width:100%;border-collapse:collapse;font-size:13px}.table th{color:var(--muted);font-weight:500;text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}.table td{padding:11px 8px;border-bottom:1px solid rgba(38,51,77,.7)}.table tr:last-child td{border:0}.tag{font-size:11px;border-radius:6px;padding:3px 7px;background:#26334d;color:#b8c9e8}.tag.green{background:#153a35;color:#74e1b6}.tag.red{background:#452631;color:#ff9aa5}.tag.yellow{background:#403622;color:#f5ce7c}.bar{height:7px;background:#253149;border-radius:10px;overflow:hidden;min-width:70px}.bar span{display:block;height:100%;border-radius:10px;background:linear-gradient(90deg,#4c9cbd,#55d6d0)}.signal{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.signal:last-child{border:0}.dot{width:8px;height:8px;border-radius:50%;margin-top:7px;flex:none;background:var(--amber)}.signal b{font-size:13px}.signal p{font-size:12px;color:var(--muted);margin:4px 0 0}.timeline{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.step{background:#101a2c;border:1px solid var(--line);border-radius:12px;padding:13px}.step small{color:var(--cyan);font-size:10px;letter-spacing:1px}.step b{display:block;margin:5px 0;font-size:13px}.step span{font-size:11px;color:var(--muted)}.logic{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-items:center}.node{background:#17263d;border:1px solid #314765;border-radius:12px;padding:13px;text-align:center}.node b{display:block}.node small{color:var(--muted)}.arrow{text-align:center;color:var(--cyan);font-size:20px}.footer{margin-top:26px;color:#71809b;font-size:11px;text-align:center}.disclaimer{border:1px solid #594a2d;background:#211d16;color:#d7c39a;border-radius:12px;padding:12px 14px;font-size:12px;margin-top:18px}.hidden{display:none}.period-note{color:var(--muted);font-size:11px;margin-top:8px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.timeline{grid-template-columns:repeat(2,1fr)}.logic{grid-template-columns:1fr 25px 1fr 25px 1fr 25px 1fr}.hero{align-items:start;flex-direction:column}.date{text-align:left}}
+@media(max-width:560px){.wrap{padding:18px 13px 40px}.top{align-items:flex-start;flex-direction:column}.hero h2{font-size:25px}.grid{gap:9px}.card{padding:13px}.metric{font-size:21px}.table{font-size:11px}.table th,.table td{padding:9px 5px}.timeline{grid-template-columns:1fr}.logic{display:flex;flex-direction:column}.arrow{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <div class="brand"><div class="logo">AI</div><div><div class="eyebrow">MARKET INTELLIGENCE WORKSPACE</div><h1>全球市场 AI 分析师</h1></div></div>
+ <div class="topright"><span class="pill live" id="liveBadge">● 实时数据加载中...</span><button class="btn" onclick="window.print()">导出 / 打印报告</button></div>
+</header>
+<section class="hero">
+ <div><div class="eyebrow">DAILY MARKET BRIEFING</div><h2>从数据异常，到逻辑验证</h2><p>让 AI 负责收集、比较、发现异常与搜索验证；由人类分析师负责图表研判和最终决策。</p></div>
+ <div class="date">研究工作台<br><b id="today"></b><br>周期：5日 / 20日 / 60日</div>
+</section>
+<section class="grid">
+ <div class="card"><div class="metric-label">美元指数 DXY</div><div class="metric" id="dxy">--</div><div class="change" id="dxy-chg">加载中</div></div>
+ <div class="card"><div class="metric-label">纳斯达克 100</div><div class="metric" id="ndx">--</div><div class="change" id="ndx-chg">加载中</div></div>
+ <div class="card"><div class="metric-label">VIX 恐慌指数</div><div class="metric">18.70</div><div class="change neutral">▲ 2.10% <span class="hint">· 示例值</span></div></div>
+ <div class="card"><div class="metric-label">黄金 XAU/USD</div><div class="metric" id="gold">--</div><div class="change" id="gold-chg">加载中</div></div>
+</section>
+<section class="section">
+ <div class="sectionhead"><h3>市场状态总览</h3><span class="hint">价格实时抓取，板块/异常为研究框架示例</span></div>
+ <div class="two">
+  <div class="card">
+   <div class="sectionhead"><b>跨市场观察</b><span class="tag yellow">等待更多数据源接入</span></div>
+   <div class="logic"><div class="node"><b>美元 / 利率</b><small>流动性环境</small></div><div class="arrow">→</div><div class="node"><b>美股 / VIX</b><small>风险偏好</small></div><div class="arrow">→</div><div class="node"><b>A股 / 板块</b><small>区域传导</small></div><div class="arrow">→</div><div class="node"><b>黄金</b><small>避险与实际利率</small></div></div>
+   <p class="period-note">逻辑链是研究框架，不代表固定因果关系；需结合当日数据和新闻逐项验证。</p>
+  </div>
+  <div class="card">
+   <b>AI 研究摘要</b>
+   <div class="signal"><i class="dot"></i><div><b>风险情绪需交叉确认</b><p>观察 VIX 与股指是否出现持续背离，并核对期限结构及宏观事件。</p></div></div>
+   <div class="signal"><i class="dot" style="background:var(--green)"></i><div><b>板块强弱需看多周期</b><p>短期领先不等于中期趋势，避免只凭单一周期得出结论。</p></div></div>
+   <div class="signal"><i class="dot" style="background:var(--blue)"></i><div><b>驱动因素尚待验证</b><p>把价格表现与财报、政策、商品价格和资金流数据交叉检查。</p></div></div>
+  </div>
+ </div>
+</section>
+<section class="section">
+ <div class="sectionhead"><h3>板块相对强弱监控</h3><div class="tabs" id="periodTabs"><button class="tab active" data-period="5">5日</button><button class="tab" data-period="20">20日</button><button class="tab" data-period="60">60日</button></div></div>
+ <div class="card">
+  <table class="table"><thead><tr><th>板块 / ETF 主题</th><th>区间表现</th><th>相对强弱</th><th>观察标签</th></tr></thead><tbody id="sectorRows"></tbody></table>
+  <div class="period-note">切换周期，观察短期动量与中长期趋势是否一致。以下为研究框架示例，不是当前市场排名。</div>
+ </div>
+</section>
+<section class="section">
+ <div class="sectionhead"><h3>异常识别与验证记录</h3><span class="tag">Agent 工作流示意</span></div>
+ <div class="two">
+  <div class="card">
+   <div class="signal"><i class="dot"></i><div><b>异常 01｜波动率与现货指数背离</b><p>初步假设：期权市场风险定价变化快于现货市场。下一步：核对 VIX 期限结构、偏度、成交量及事件日历。</p><span class="tag yellow">待验证 · 不构成预测</span></div></div>
+   <div class="signal"><i class="dot" style="background:var(--green)"></i><div><b>异常 02｜科技板块短中期方向不一致</b><p>初步假设：可能是中期上行中的短线回撤，也可能是趋势转弱。需比较 5/20/60 日表现和关键指数。</p><span class="tag">需要更多数据</span></div></div>
+   <div class="signal"><i class="dot" style="background:var(--blue)"></i><div><b>异常 03｜能源主题相对走强</b><p>核查油价、库存、供给消息、美元和相关公司公告，避免把价格相关性直接当成因果。</p><span class="tag">搜索验证中</span></div></div>
+  </div>
+  <div class="card">
+   <b>Agent 分析步骤</b>
+   <div class="timeline" style="grid-template-columns:1fr;margin-top:12px">
+    <div class="step"><small>01 · COLLECT</small><b>收集数据</b><span>指数、ETF、汇率、商品与宏观指标</span></div>
+    <div class="step"><small>02 · DETECT</small><b>识别异常</b><span>横向比较板块，纵向比较多周期</span></div>
+    <div class="step"><small>03 · RESEARCH</small><b>主动搜索</b><span>查找新闻、历史背景与原始数据</span></div>
+    <div class="step"><small>04 · VERIFY</small><b>验证并修正</b><span>区分事实、假设和不确定性</span></div>
+    <div class="step"><small>05 · REPORT</small><b>生成研究报告</b><span>呈现逻辑链、证据与待办事项</span></div>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="section">
+ <div class="sectionhead"><h3>研究边界与职责分工</h3></div>
+ <div class="two">
+  <div class="card"><span class="tag green">AI 研究代理</span><h3>负责研究流程</h3><p class="hint">自动收集数据、整理标注、识别异常、主动搜索、交叉验证、生成报告，并标注数据时间与来源。</p></div>
+  <div class="card"><span class="tag yellow">人工分析师</span><h3>负责判断与决策</h3><p class="hint">检查数据质量，结合 K 线、均线、支撑阻力和风险承受能力独立判断。代理不代替个人作出交易决定。</p></div>
+ </div>
+</section>
+<div class="disclaimer">重要说明：当前网页为研究工作台，顶部实时价格通过公开免费接口获取（可能有延迟或失败），板块强弱和异常案例为研究框架示例。AI 搜索和推理也可能出错，重要信息应回到原始来源核对，不构成投资建议。</div>
+<div class="footer">GLOBAL MARKET INTELLIGENCE · RESEARCH FIRST, DECISIONS BY HUMAN</div>
+</div>
+<script>
+document.getElementById('today').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
+
+// 板块演示数据
+const dataset={
+5:[['半导体','+2.8%',78,'强势观察','green'],['能源 / 油气','+2.1%',72,'相对领先','green'],['科技','-0.9%',43,'短线回落','yellow'],['消费','-1.8%',31,'相对偏弱','red'],['医疗健康','-0.6%',46,'中性观察','yellow']],
+20:[['半导体','-3.7%',42,'中期调整','yellow'],['能源 / 油气','+6.4%',81,'相对领先','green'],['科技','-7.0%',29,'动能偏弱','red'],['消费','-4.2%',36,'相对偏弱','red'],['医疗健康','+1.2%',55,'中性观察','yellow']],
+60:[['半导体','+14.0%',84,'中期趋势偏强','green'],['能源 / 油气','+9.3%',77,'相对领先','green'],['科技','+11.6%',73,'趋势观察','green'],['消费','-10.0%',22,'中期偏弱','red'],['医疗健康','+3.4%',58,'温和走强','yellow']]
+};
+function render(p){document.getElementById('sectorRows').innerHTML=dataset[p].map(r=>`<tr><td><b>${r[0]}</b></td><td class="${r[1][0]==='+'?'up':'down'}">${r[1]}</td><td><div style="display:flex;align-items:center;gap:8px"><div class="bar"><span style="width:${r[2]}%"></span></div><span>${r[2]}</span></div></td><td><span class="tag ${r[4]}">${r[3]}</span></td></tr>`).join('')}
+render('5');
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');render(b.dataset.period)}));
+
+// 实时价格抓取（DXY, NDX, 黄金）
+async function fetchJson(url){
+  try {
+    const r = await fetch(url);
+    return await r.json();
+  } catch(e){ console.log('fetch失败', e); return null; }
+}
+
+async function fetchYahooProxy(symbol){
+  try {
+    const y = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1d`;
+    const r = await fetch(`https://api.allorigins.win/raw?url=${encodeURIComponent(y)}`);
+    const d = await r.json();
+    const meta = d.chart.result[0].meta;
+    return { price: meta.regularMarketPrice, chg: meta.regularMarketChangePercent };
+  } catch(e){ return null; }
+}
+
+async function loadRealData(){
+  // 黄金
+  try {
+    const g = await fetch('https://api.gold-api.com/price/XAU');
+    const gd = await g.json();
+    if(gd && gd.price){
+      document.getElementById('gold').innerText = '$' + gd.price.toFixed(2);
+      document.getElementById('gold-chg').innerHTML = '<span class="up">▲ 实时</span>';
+    }
+  } catch(e){}
+
+  // DXY & NDX via Yahoo Proxy
+  const dxy = await fetchYahooProxy('DX-Y.NYB');
+  if(dxy){
+    document.getElementById('dxy').innerText = dxy.price.toFixed(2);
+    const cls = dxy.chg >= 0 ? 'up' : 'down';
+    const sign = dxy.chg >= 0 ? '▲' : '▼';
+    document.getElementById('dxy-chg').innerHTML = `<span class="${cls}">${sign} ${Math.abs(dxy.chg).toFixed(2)}%</span>`;
+  }
+
+  const ndx = await fetchYahooProxy('^NDX');
+  if(ndx){
+    document.getElementById('ndx').innerText = ndx.price.toLocaleString(undefined,{maximumFractionDigits:0});
+    const cls = ndx.chg >= 0 ? 'up' : 'down';
+    const sign = ndx.chg >= 0 ? '▲' : '▼';
+    document.getElementById('ndx-chg').innerHTML = `<span class="${cls}">${sign} ${Math.abs(ndx.chg).toFixed(2)}%</span>`;
+  }
+
+  const badge = document.getElementById('liveBadge');
+  const now = new Date();
+  badge.innerText = `● 实时更新 ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+}
+
+loadRealData();
+setInterval(loadRealData, 60000);
+</script>
+</body></html>

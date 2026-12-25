@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>全球市场 AI 分析师｜研究工作台（实盘版）</title>
+<title>全球市场 AI 分析师｜研究工作台（实盘动态版）</title>
 <style>
 :root{--bg:#0b1020;--panel:#121a2d;--panel2:#172238;--line:#26334d;--text:#edf3ff;--muted:#91a0ba;--cyan:#55d6d0;--green:#4bd39a;--red:#ff7d8a;--amber:#f5c46a;--blue:#83a9ff}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#1b3154 0,transparent 35%),var(--bg);color:var(--text);font:15px/1.55 Inter,"PingFang SC","Microsoft YaHei",sans-serif}
@@ -25,25 +25,27 @@
 <section class="grid">
  <div class="card"><div class="metric-label">美元指数 DXY</div><div class="metric" id="dxy">--</div><div class="change" id="dxy-chg">加载中</div></div>
  <div class="card"><div class="metric-label">纳斯达克 100</div><div class="metric" id="ndx">--</div><div class="change" id="ndx-chg">加载中</div></div>
- <div class="card"><div class="metric-label">VIX 恐慌指数</div><div class="metric">18.70</div><div class="change neutral">▲ 2.10% <span class="hint">· 示例值</span></div></div>
+ <div class="card"><div class="metric-label">VIX 恐慌指数</div><div class="metric" id="vix">--</div><div class="change" id="vix-chg">加载中</div></div>
  <div class="card"><div class="metric-label">黄金 XAU/USD</div><div class="metric" id="gold">--</div><div class="change" id="gold-chg">加载中</div></div>
 </section>
+
 <section class="section">
- <div class="sectionhead"><h3>市场状态总览</h3><span class="hint">价格实时抓取，板块/异常为研究框架示例</span></div>
+ <div class="sectionhead"><h3>市场状态总览</h3><span class="hint">价格实时抓取，摘要与异常自动生成</span></div>
  <div class="two">
   <div class="card">
-   <div class="sectionhead"><b>跨市场观察</b><span class="tag yellow">等待更多数据源接入</span></div>
+   <div class="sectionhead"><b>跨市场观察</b><span class="tag yellow" id="logicTag">等待实时数据</span></div>
    <div class="logic"><div class="node"><b>美元 / 利率</b><small>流动性环境</small></div><div class="arrow">→</div><div class="node"><b>美股 / VIX</b><small>风险偏好</small></div><div class="arrow">→</div><div class="node"><b>A股 / 板块</b><small>区域传导</small></div><div class="arrow">→</div><div class="node"><b>黄金</b><small>避险与实际利率</small></div></div>
    <p class="period-note">逻辑链是研究框架，不代表固定因果关系；需结合当日数据和新闻逐项验证。</p>
   </div>
   <div class="card">
-   <b>AI 研究摘要</b>
-   <div class="signal"><i class="dot"></i><div><b>风险情绪需交叉确认</b><p>观察 VIX 与股指是否出现持续背离，并核对期限结构及宏观事件。</p></div></div>
-   <div class="signal"><i class="dot" style="background:var(--green)"></i><div><b>板块强弱需看多周期</b><p>短期领先不等于中期趋势，避免只凭单一周期得出结论。</p></div></div>
-   <div class="signal"><i class="dot" style="background:var(--blue)"></i><div><b>驱动因素尚待验证</b><p>把价格表现与财报、政策、商品价格和资金流数据交叉检查。</p></div></div>
+   <b>AI 研究摘要（动态生成）</b>
+   <div id="aiSummary">
+     <div class="signal"><i class="dot"></i><div><b>等待数据...</b><p>正在根据实时行情生成研究摘要。</p></div></div>
+   </div>
   </div>
  </div>
 </section>
+
 <section class="section">
  <div class="sectionhead"><h3>板块相对强弱监控</h3><div class="tabs" id="periodTabs"><button class="tab active" data-period="5">5日</button><button class="tab" data-period="20">20日</button><button class="tab" data-period="60">60日</button></div></div>
  <div class="card">
@@ -51,13 +53,12 @@
   <div class="period-note">切换周期，观察短期动量与中长期趋势是否一致。以下为研究框架示例，不是当前市场排名。</div>
  </div>
 </section>
+
 <section class="section">
  <div class="sectionhead"><h3>异常识别与验证记录</h3><span class="tag">Agent 工作流示意</span></div>
  <div class="two">
-  <div class="card">
-   <div class="signal"><i class="dot"></i><div><b>异常 01｜波动率与现货指数背离</b><p>初步假设：期权市场风险定价变化快于现货市场。下一步：核对 VIX 期限结构、偏度、成交量及事件日历。</p><span class="tag yellow">待验证 · 不构成预测</span></div></div>
-   <div class="signal"><i class="dot" style="background:var(--green)"></i><div><b>异常 02｜科技板块短中期方向不一致</b><p>初步假设：可能是中期上行中的短线回撤，也可能是趋势转弱。需比较 5/20/60 日表现和关键指数。</p><span class="tag">需要更多数据</span></div></div>
-   <div class="signal"><i class="dot" style="background:var(--blue)"></i><div><b>异常 03｜能源主题相对走强</b><p>核查油价、库存、供给消息、美元和相关公司公告，避免把价格相关性直接当成因果。</p><span class="tag">搜索验证中</span></div></div>
+  <div class="card" id="anomalyBox">
+   <div class="signal"><i class="dot"></i><div><b>等待实时数据生成异常判断...</b><p>系统会根据 DXY、纳指、VIX、黄金的涨跌自动生成异常提示。</p></div></div>
   </div>
   <div class="card">
    <b>Agent 分析步骤</b>
@@ -71,6 +72,7 @@
   </div>
  </div>
 </section>
+
 <section class="section">
  <div class="sectionhead"><h3>研究边界与职责分工</h3></div>
  <div class="two">
@@ -78,9 +80,11 @@
   <div class="card"><span class="tag yellow">人工分析师</span><h3>负责判断与决策</h3><p class="hint">检查数据质量，结合 K 线、均线、支撑阻力和风险承受能力独立判断。代理不代替个人作出交易决定。</p></div>
  </div>
 </section>
-<div class="disclaimer">重要说明：当前网页为研究工作台，顶部实时价格通过公开免费接口获取（可能有延迟或失败），板块强弱和异常案例为研究框架示例。AI 搜索和推理也可能出错，重要信息应回到原始来源核对，不构成投资建议。</div>
+
+<div class="disclaimer">重要说明：顶部实时价格通过公开免费接口获取（可能有延迟或失败）；AI 摘要与异常提示为基于价格涨跌的规则生成，板块强弱为研究框架示例。AI 推理可能出错，不构成投资建议。</div>
 <div class="footer">GLOBAL MARKET INTELLIGENCE · RESEARCH FIRST, DECISIONS BY HUMAN</div>
 </div>
+
 <script>
 document.getElementById('today').textContent=new Date().toLocaleDateString('zh-CN',{year:'numeric',month:'long',day:'numeric'});
 
@@ -94,13 +98,8 @@ function render(p){document.getElementById('sectorRows').innerHTML=dataset[p].ma
 render('5');
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');render(b.dataset.period)}));
 
-// 实时价格抓取（DXY, NDX, 黄金）
-async function fetchJson(url){
-  try {
-    const r = await fetch(url);
-    return await r.json();
-  } catch(e){ console.log('fetch失败', e); return null; }
-}
+// 实时数据
+let state = { dxy:null, dxyChg:null, ndx:null, ndxChg:null, vix:null, vixChg:null, gold:null, goldChg:null };
 
 async function fetchYahooProxy(symbol){
   try {
@@ -118,31 +117,103 @@ async function loadRealData(){
     const g = await fetch('https://api.gold-api.com/price/XAU');
     const gd = await g.json();
     if(gd && gd.price){
+      state.gold = gd.price;
       document.getElementById('gold').innerText = '$' + gd.price.toFixed(2);
       document.getElementById('gold-chg').innerHTML = '<span class="up">▲ 实时</span>';
     }
   } catch(e){}
 
-  // DXY & NDX via Yahoo Proxy
+  // DXY
   const dxy = await fetchYahooProxy('DX-Y.NYB');
   if(dxy){
+    state.dxy = dxy.price; state.dxyChg = dxy.chg;
     document.getElementById('dxy').innerText = dxy.price.toFixed(2);
     const cls = dxy.chg >= 0 ? 'up' : 'down';
     const sign = dxy.chg >= 0 ? '▲' : '▼';
     document.getElementById('dxy-chg').innerHTML = `<span class="${cls}">${sign} ${Math.abs(dxy.chg).toFixed(2)}%</span>`;
   }
 
+  // NDX
   const ndx = await fetchYahooProxy('^NDX');
   if(ndx){
+    state.ndx = ndx.price; state.ndxChg = ndx.chg;
     document.getElementById('ndx').innerText = ndx.price.toLocaleString(undefined,{maximumFractionDigits:0});
     const cls = ndx.chg >= 0 ? 'up' : 'down';
     const sign = ndx.chg >= 0 ? '▲' : '▼';
     document.getElementById('ndx-chg').innerHTML = `<span class="${cls}">${sign} ${Math.abs(ndx.chg).toFixed(2)}%</span>`;
   }
 
-  const badge = document.getElementById('liveBadge');
+  // VIX
+  const vix = await fetchYahooProxy('^VIX');
+  if(vix){
+    state.vix = vix.price; state.vixChg = vix.chg;
+    document.getElementById('vix').innerText = vix.price.toFixed(2);
+    const cls = vix.chg >= 0 ? 'up' : 'down';
+    const sign = vix.chg >= 0 ? '▲' : '▼';
+    document.getElementById('vix-chg').innerHTML = `<span class="${cls}">${sign} ${Math.abs(vix.chg).toFixed(2)}%</span>`;
+  }
+
+  updateDynamic();
   const now = new Date();
-  badge.innerText = `● 实时更新 ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+  document.getElementById('liveBadge').innerText = `● 实时更新 ${now.getHours()}:${String(now.getMinutes()).padStart(2,'0')}`;
+}
+
+// 动态摘要 + 异常
+function updateDynamic(){
+  const {dxyChg, ndxChg, vixChg, gold} = state;
+  const summary = [];
+  const anomalies = [];
+
+  // 风险情绪
+  if(vixChg !== null && ndxChg !== null){
+    if(vixChg > 3 && ndxChg > 0){
+      summary.push({color:'var(--amber)', title:'风险情绪背离', text:`VIX 涨 ${vixChg.toFixed(2)}%，但纳指涨 ${ndxChg.toFixed(2)}%，风险定价与现货出现背离。`});
+      anomalies.push({color:'var(--amber)', title:'异常｜VIX 与纳指背离', text:`VIX 上涨 ${vixChg.toFixed(2)}% 同时纳指上涨 ${ndxChg.toFixed(2)}%，需核对期权市场与现货定价。`, tag:'待验证'});
+    } else if(vixChg < -3 && ndxChg < 0){
+      summary.push({color:'var(--amber)', title:'风险情绪背离', text:`VIX 跌 ${vixChg.toFixed(2)}%，但纳指跌 ${ndxChg.toFixed(2)}%，警惕情绪与实际走势不一致。`});
+      anomalies.push({color:'var(--amber)', title:'异常｜VIX 与纳指背离', text:`VIX 下跌 ${vixChg.toFixed(2)}% 同时纳指下跌 ${ndxChg.toFixed(2)}%。`, tag:'待验证'});
+    } else {
+      summary.push({color:'var(--green)', title:'风险情绪一致性', text:`VIX 变动 ${vixChg.toFixed(2)}%，纳指变动 ${ndxChg.toFixed(2)}%，方向大致一致。`});
+    }
+  } else {
+    summary.push({color:'var(--blue)', title:'风险情绪数据待确认', text:'VIX 或纳指数据暂不可用，需等待刷新。'});
+  }
+
+  // 美元与股指
+  if(dxyChg !== null && ndxChg !== null){
+    if(Math.sign(dxyChg) === Math.sign(ndxChg) && Math.abs(dxyChg) > 0.3 && Math.abs(ndxChg) > 0.5){
+      summary.push({color:'var(--blue)', title:'美元与美股同向', text:`美元 ${dxyChg.toFixed(2)}%，纳指 ${ndxChg.toFixed(2)}%，同向需关注流动性或避险因素。`});
+    } else {
+      summary.push({color:'var(--green)', title:'美元与美股关系', text:`美元 ${dxyChg?.toFixed(2) ?? '--'}%，纳指 ${ndxChg?.toFixed(2) ?? '--'}%，关注跷跷板效应是否成立。`});
+    }
+  }
+
+  // 黄金
+  if(gold){
+    summary.push({color:'var(--green)', title:'黄金实时价', text:`黄金 ${gold.toFixed(2)} 美元，作为避险与利率预期温度计，可结合 VIX 与美元走势验证。`});
+    if(vixChg !== null && vixChg > 3 && gold > 3000){
+      anomalies.push({color:'var(--blue)', title:'异常｜黄金与 VIX 联动', text:`VIX 上涨 ${vixChg.toFixed(2)}% 同时黄金位于 ${gold.toFixed(2)} 高位，避险交易可能加速。`, tag:'观察中'});
+    }
+  }
+
+  // 渲染摘要
+  document.getElementById('aiSummary').innerHTML = summary.map(s=>`
+    <div class="signal"><i class="dot" style="background:${s.color}"></i><div><b>${s.title}</b><p>${s.text}</p></div></div>
+  `).join('');
+
+  // 渲染异常
+  if(anomalies.length === 0){
+    anomalies.push({color:'var(--green)', title:'暂无明显异常', text:'当前实时价格未触发主要异常规则，继续观察。', tag:'无异常'});
+  }
+  document.getElementById('anomalyBox').innerHTML = anomalies.map(a=>`
+    <div class="signal"><i class="dot" style="background:${a.color}"></i><div><b>${a.title}</b><p>${a.text}</p><span class="tag yellow">${a.tag}</span></div></div>
+  `).join('');
+
+  // 逻辑链标签
+  const logicTag = document.getElementById('logicTag');
+  if(vixChg !== null){
+    logicTag.innerText = vixChg > 2 ? '风险偏好偏弱' : (vixChg < -2 ? '风险偏好偏强' : '情绪中性');
+  }
 }
 
 loadRealData();

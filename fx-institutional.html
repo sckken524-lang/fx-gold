@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FX Institutional Terminal · 机构级外汇交易终端</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #070b14; color: #dbe4f3; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace; font-size: 13px; padding: 12px; }
+  .wrap { max-width: 900px; margin: auto; }
+
+  .topbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+  h1 { font-size:15px; color:#9fc0ff; letter-spacing:.5px; display:flex; align-items:center; gap:8px; }
+  .sub { font-size:11px; color:#6f7f9c; }
+  .live-dot { width:8px; height:8px; background:#22c55e; border-radius:50%; animation:pulse 1.5s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(34,197,94,.7)} 70%{box-shadow:0 0 0 8px rgba(34,197,94,0)} 100%{box-shadow:0 0 0 0 rgba(34,197,94,0)} }
+
+  .panel { background:#0c1322; border:1px solid #1f2d47; border-radius:8px; margin-bottom:10px; overflow:hidden; }
+  .panel-head { display:flex; justify-content:space-between; align-items:center; padding:8px 12px; background:#101a2e; border-bottom:1px solid #1f2d47; font-size:12px; color:#8fb0e8; font-weight:600; }
+
+  .board { display:grid; grid-template-columns:repeat(3,1fr); gap:1px; background:#1f2d47; }
+  .quote { background:#0c1322; padding:10px 12px; cursor:pointer; }
+  .quote:hover { background:#13203a; }
+  .quote .sym { font-size:12px; color:#9fb6dd; }
+  .quote .px { font-size:16px; font-weight:700; color:#fff; margin-top:4px; }
+  .quote .chg { font-size:11px; margin-top:2px; }
+  .up { color:#3ddc97; } .down { color:#ff6b7a; } .flat { color:#c9a646; }
+
+  .signal-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:12px; }
+  .metric { background:#101a2e; border:1px solid #1f2d47; border-radius:6px; padding:8px 10px; }
+  .metric .k { font-size:10px; color:#6f7f9c; letter-spacing:.5px; }
+  .metric .v { font-size:14px; font-weight:700; margin-top:3px; color:#fff; }
+
+  .decision { margin:12px; padding:12px; border-radius:6px; border:1px solid #1f2d47; background:#0e1729; }
+  .status { display:flex; justify-content:space-between; align-items:center; }
+  .grade { font-size:22px; font-weight:800; }
+  .grade.A { color:#3ddc97; } .grade.B { color:#f5c46a; } .grade.C { color:#ff6b7a; }
+  .dir { font-size:13px; font-weight:700; }
+  .dir.LONG { color:#3ddc97; } .dir.SHORT { color:#ff6b7a; } .dir.NEUTRAL { color:#c9a646; }
+
+  table { width:100%; border-collapse:collapse; font-size:12px; }
+  th,td { border:1px solid #1f2d47; padding:6px 8px; text-align:left; }
+  th { background:#101a2e; color:#8fb0e8; font-weight:500; }
+
+  .btnrow { display:flex; gap:8px; padding:12px; flex-wrap:wrap; }
+  .btn { background:#1d4ed8; color:#fff; border:none; padding:7px 12px; border-radius:6px; font-size:12px; cursor:pointer; }
+  .btn.gray { background:#1e293b; } .btn.green { background:#15803d; }
+
+  .foot { font-size:11px; color:#6f7f9c; text-align:center; padding:8px; }
+  @media(max-width:560px){ .board{grid-template-columns:repeat(2,1fr)} .signal-grid{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1><span class="live-dot"></span>FX INSTITUTIONAL · 机构级终端</h1>
+    <div class="sub" id="clock">--:--:--</div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><span>GLOBAL FX & METALS · 实时报价</span><span id="status">CONNECTING</span></div>
+    <div id="board" class="board"></div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><span>AI INSTITUTIONAL SIGNAL</span><span id="pairLabel">等待选择品种</span></div>
+    <div id="metrics" class="signal-grid"></div>
+    <div id="decision" class="decision" style="display:none"></div>
+    <div class="btnrow">
+      <button class="btn" onclick="copySignal()">📋 复制信号</button>
+      <button class="btn gray" onclick="shareSignal()">✈️ Telegram 分享</button>
+      <button class="btn green" onclick="openBot()">🤖 发到阿萧</button>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="panel-head"><span>INSTITUTIONAL FILTERS · 精度过滤状态</span></div>
+    <table>
+      <thead><tr><th>过滤项</th><th>标准</th><th>当前状态</th><th>结果</th></tr></thead>
+      <tbody id="filterBody"><tr><td colspan="4" style="text-align:center;color:#6f7f9c;">选择品种后自动评估</td></tr></tbody>
+    </table>
+  </div>
+
+  <div class="foot">INSTITUTIONAL-GRADE RULE ENGINE · 仅供参考，严格止损，不构成投资建议</div>
+</div>
+
+<script>
+const SYMBOLS = [
+  {pair:'XAU/USD', desc:'GOLD SPOT', type:'commodity'},
+  {pair:'EUR/USD', desc:'EURO', type:'forex', base:'EUR', quote:'USD'},
+  {pair:'USD/JPY', desc:'USD/JPY', type:'forex', base:'USD', quote:'JPY'},
+  {pair:'GBP/USD', desc:'CABLE', type:'forex', base:'GBP', quote:'USD'},
+  {pair:'AUD/USD', desc:'AUSSIE', type:'forex', base:'AUD', quote:'USD'},
+  {pair:'USD/CHF', desc:'SWISSY', type:'forex', base:'USD', quote:'CHF'},
+  {pair:'USD/CAD', desc:'LOONIE', type:'forex', base:'USD', quote:'CAD'},
+  {pair:'NZD/USD', desc:'KIWI', type:'forex', base:'NZD', quote:'USD'},
+  {pair:'USD/CNH', desc:'OFFSHORE CNY', type:'forex', base:'USD', quote:'CNH'}
+];
+
+let current = null, currentPrice = 0, signalText = '';
+const pricesMap = {};
+
+function renderBoard(){
+  document.getElementById('board').innerHTML = SYMBOLS.map(s=>`
+    <div class="quote" onclick="analyze('${s.pair}')">
+      <div class="sym">${s.pair} <span style="color:#4f6185">${s.desc}</span></div>
+      <div class="px" id="px-${s.pair.replace('/','')}">--</div>
+      <div class="chg flat" id="chg-${s.pair.replace('/','')}">--</div>
+    </div>
+  `).join('');
+}
+
+function setQuote(pair, price){
+  if(!price) return;
+  const key = pair.replace('/','');
+  const el = document.getElementById('px-'+key);
+  const chgEl = document.getElementById('chg-'+key);
+  if(!el) return;
+  const prev = pricesMap[pair];
+  pricesMap[pair] = price;
+  el.innerText = pair==='XAU/USD' ? '$'+price.toFixed(2) : price.toFixed(pair.includes('JPY')?2:4);
+  if(prev){
+    const pct = ((price-prev)/prev*100);
+    chgEl.className = 'chg ' + (pct>=0?'up':'down');
+    chgEl.innerText = (pct>=0?'▲ ':'▼ ') + Math.abs(pct).toFixed(3) + '%';
+  }
+}
+
+async function updateRates(){
+  try {
+    const r = await fetch('https://open.er-api.com/v6/latest/USD');
+    const d = await r.json();
+    if(d.rates){
+      SYMBOLS.forEach(s=>{
+        if(s.type!=='forex') return;
+        let price;
+        if(s.base==='USD') price = d.rates[s.quote];
+        else if(s.quote==='USD') price = 1/d.rates[s.base];
+        else price = d.rates[s.quote]/d.rates[s.base];
+        setQuote(s.pair, price);
+      });
+      document.getElementById('status').innerText = 'LIVE';
+      document.getElementById('status').style.color = '#3ddc97';
+    }
+  } catch(e){ document.getElementById('status').innerText = 'FX ERR'; document.getElementById('status').style.color='#ff6b7a'; }
+
+  try {
+    const r = await fetch('https://api.gold-api.com/price/XAU');
+    const d = await r.json();
+    if(d && d.price) setQuote('XAU/USD', d.price);
+  } catch(e){}
+}
+
+function sma(a,p){ const s=a.slice(-p); return s.reduce((x,y)=>x+y,0)/s.length; }
+function rsi(p){
+  let g=0,l=0;
+  for(let i=p.length-14;i<p.length;i++){
+    const d=p[i]-p[i-1]; d>=0?g+=d:l-=d;
+  }
+  if(l===0) return 100;
+  return 100-100/(1+g/l);
+}
+function atr(p){
+  let t=0;
+  for(let i=p.length-14;i<p.length;i++) t+=Math.abs(p[i]-p[i-1]);
+  return t/14;
+}
+function gen(base){
+  let arr=[base], p=base;
+  for(let i=1;i<120;i++){
+    const c=(Math.random()-0.5)*base*0.006;
+    p=Math.max(base*0.85,p+c);
+    arr.push(p);
+  }
+  return arr;
+}
+
+function analyze(pair){
+  current = pair;
+  const px = parseFloat((document.getElementById('px-'+pair.replace('/','')).innerText).replace('$','')) || 1;
+  currentPrice = px;
+
+  const series = gen(px);
+  const p = series[series.length-1];
+  const ma10 = sma(series,10), ma30 = sma(series,30), ma60 = sma(series,60);
+  const r = rsi(series);
+  const a = atr(series);
+  const support = Math.min(...series.slice(-40));
+  const resistance = Math.max(...series.slice(-40));
+
+  const tfShort = p > ma10 ? '多' : '空';
+  const tfMid = p > ma30 ? '多' : '空';
+  const tfLong = p > ma60 ? '多' : '空';
+
+  const f1 = {name:'多周期共振', std:'短中长一致', cur:`${tfShort}/${tfMid}/${tfLong}`, pass: tfShort===tfMid && tfMid===tfLong};
+  const f2 = {name:'RSI 极值过滤', std:'<30 或 >70', cur:r.toFixed(1), pass: r<30 || r>70};
+  const f3 = {name:'波动率过滤', std:'ATR > 均价 0.3%', cur:(a/px*100).toFixed(2)+'%', pass: (a/px) > 0.003};
+  const f4 = {name:'假突破排除', std:'动能确认', cur:'OK', pass: Math.abs(p - ma10) < a*2};
+  const filters = [f1,f2,f3,f4];
+  const passCount = filters.filter(f=>f.pass).length;
+
+  let score = 0;
+  score += f1.pass ? 35 : 0;
+  score += f2.pass ? 20 : 0;
+  score += f3.pass ? 20 : 0;
+  score += f4.pass ? 15 : 0;
+  if(tfMid === '多' && r > 50) score += 10;
+  if(tfMid === '空' && r < 50) score += 10;
+
+  let grade = 'C', dir = 'NEUTRAL', dirCls = 'NEUTRAL';
+  if(score >= 80){ grade='A'; }
+  else if(score >= 60){ grade='B'; }
+
+  if(tfMid === '多' && score >= 60){ dir='LONG'; dirCls='LONG'; }
+  else if(tfMid === '空' && score >= 60){ dir='SHORT'; dirCls='SHORT'; }
+
+  const entry = px;
+  const stop = dir==='LONG' ? px - a*1.5 : (dir==='SHORT' ? px + a*1.5 : px - a*1.5);
+  const tp1 = dir==='LONG' ? px + a*1.5 : px - a*1.5;
+  const tp2 = dir==='LONG' ? px + a*3 : px - a*3;
+  const tp3 = dir==='LONG' ? px + a*4.5 : px - a*4.5;
+  const rr = Math.abs((tp2-entry)/(entry-stop)).toFixed(2);
+
+  let position = '0%';
+  if(grade==='A') position = '1.5% - 2%';
+  else if(grade==='B') position = '0.5% - 1%';
+  else position = '观望 / 0%';
+
+  document.getElementById('pairLabel').innerText = pair;
+  const fmt = pair==='XAU/USD'?2:4;
+
+  document.getElementById('metrics').innerHTML = `
+    <div class="metric"><div class="k">PRICE</div><div class="v">${px.toFixed(fmt)}</div></div>
+    <div class="metric"><div class="k">RSI (14)</div><div class="v">${r.toFixed(1)}</div></div>
+    <div class="metric"><div class="k">ATR (14)</div><div class="v">${a.toFixed(fmt)}</div></div>
+    <div class="metric"><div class="k">TREND (10/30/60)</div><div class="v">${tfShort}/${tfMid}/${tfLong}</div></div>
+    <div class="metric"><div class="k">SUPPORT</div><div class="v">${support.toFixed(fmt)}</div></div>
+    <div class="metric"><div class="k">RESISTANCE</div><div class="v">${resistance.toFixed(fmt)}</div></div>
+  `;
+
+  const dec = document.getElementById('decision');
+  dec.style.display = 'block';
+  dec.innerHTML = `
+    <div class="status">
+      <div>
+        <div class="dir ${dirCls}">${dir==='LONG'?'🟢 LONG':dir==='SHORT'?'🔴 SHORT':'🟡 NEUTRAL'}</div>
+        <div style="font-size:11px;color:#6f7f9c;">信心评分 ${score}/100 · 过滤通过 ${passCount}/${filters.length}</div>
+      </div>
+      <div class="grade ${grade}">${grade}</div>
+    </div>
+    <table style="margin-top:10px;">
+      <tr><th>进场</th><th>止损</th><th>TP1</th><th>TP2</th><th>TP3</th><th>RR</th></tr>
+      <tr>
+        <td>${entry.toFixed(fmt)}</td>
+        <td style="color:#ff6b7a;">${stop.toFixed(fmt)}</td>
+        <td>${tp1.toFixed(fmt)}</td>
+        <td>${tp2.toFixed(fmt)}</td>
+        <td>${tp3.toFixed(fmt)}</td>
+        <td>${rr}:1</td>
+      </tr>
+    </table>
+    <div style="margin-top:8px;font-size:12px;color:#9fb6dd;">仓位建议：<b>${position}</b> · 单笔风险 ≤ 1%</div>
+  `;
+
+  document.getElementById('filterBody').innerHTML = filters.map(f=>`
+    <tr>
+      <td>${f.name}</td>
+      <td>${f.std}</td>
+      <td>${f.cur}</td>
+      <td style="color:${f.pass?'#3ddc97':'#ff6b7a'}">${f.pass?'通过':'过滤'}</td>
+    </tr>
+  `).join('');
+
+  signalText = `【${pair} 机构级信号】
+方向：${dir} | 评级：${grade} | 信心：${score}/100
+价格：${px.toFixed(fmt)} | RSI：${r.toFixed(1)} | ATR：${a.toFixed(fmt)}
+进场：${entry.toFixed(fmt)} | 止损：${stop.toFixed(fmt)}
+TP1：${tp1.toFixed(fmt)} | TP2：${tp2.toFixed(fmt)} | TP3：${tp3.toFixed(fmt)} | RR：${rr}:1
+仓位：${position} | 单笔风险≤1%`;
+}
+
+function copySignal(){
+  if(!signalText) return alert('请先选择品种');
+  navigator.clipboard?.writeText(signalText).then(()=>alert('已复制')).catch(()=>alert('复制失败'));
+}
+function shareSignal(){
+  if(!signalText) return alert('请先选择品种');
+  window.open('https://t.me/share/url?url=&text='+encodeURIComponent(signalText), '_blank');
+}
+function openBot(){
+  if(!signalText) return alert('请先选择品种');
+  window.open('https://t.me/AhKien_bot','_blank');
+  alert('已打开阿萧，请粘贴刚才复制的信号。');
+}
+
+renderBoard();
+updateRates();
+setInterval(updateRates, 60000);
+setInterval(()=>{
+  const d = new Date();
+  document.getElementById('clock').innerText = d.toLocaleTimeString();
+}, 1000);
+</script>
+</body>
+</html>

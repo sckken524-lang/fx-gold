@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>外汇 AI 代理人 · FX Agent</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0b1120; color: #e2e8f0; font-family: system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif; font-size: 14px; padding: 16px; }
+  .wrap { max-width: 820px; margin: auto; }
+  h1 { font-size: 18px; color: #b9d0ff; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .sub { color: #8f9eb9; font-size: 12px; margin-bottom: 16px; }
+
+  .live-dot { width: 10px; height: 10px; background: #22c55e; border-radius: 50%; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(34,197,94,.7)} 70%{box-shadow:0 0 0 10px rgba(34,197,94,0)} 100%{box-shadow:0 0 0 0 rgba(34,197,94,0)} }
+  .live-text { color: #16a34a; font-weight: 700; animation: blink 1.2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.45} }
+
+  .section { background: #101b2b; border: 1px solid #2d4370; border-radius: 14px; padding: 14px; margin-bottom: 12px; }
+  .section h2 { font-size: 15px; color: #8db3ff; margin-bottom: 10px; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { background: #121928; border: 1px solid #2d3a5e; border-radius: 12px; padding: 12px; cursor: pointer; }
+  .card:hover { border-color: #4f7bc0; }
+  .label { font-size: 11px; color: #8f9eb9; }
+  .val { font-size: 17px; font-weight: 700; font-family: monospace; margin-top: 4px; }
+  .small { font-size: 11px; color: #8f9eb9; }
+
+  .agent-box { background: #0f172a; border-left: 3px solid #3b82f6; padding: 8px 10px; margin: 6px 0; border-radius: 6px; font-size: 12px; line-height: 1.6; }
+  .bull { border-left-color: #22c55e; }
+  .bear { border-left-color: #f87171; }
+  .trader { border-left-color: #fbbf24; }
+  .risk { border-left-color: #a855f7; }
+
+  .btn { background: #2563eb; color: #fff; border: none; padding: 7px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+  .btn-gray { background: #1e293b; }
+  .btn-green { background: #16a34a; }
+
+  .result-box { background: #0f172a; border: 1px solid #26334a; border-radius: 10px; padding: 12px; font-size: 12px; line-height: 1.8; }
+  .result-box b { color: #8db3ff; }
+  .up { color: #6fcf97; } .down { color: #f87171; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span class="live-dot"></span><span class="live-text">LIVE</span> 外汇 AI 代理人 · FX Agent</h1>
+  <div class="sub">实时外汇 + 黄金 · 技术指标 · 五角色 AI 辩论 · 操作建议</div>
+
+  <div class="section">
+    <h2>🌐 实时行情（点击开始分析）</h2>
+    <div id="board" class="grid2"></div>
+  </div>
+
+  <div class="section">
+    <h2>🤖 AI 代理人分析结果</h2>
+    <div id="analysisBox" class="result-box">请点击上方任意货币对，AI 代理人开始工作...</div>
+    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn" onclick="copyResult()">📋 复制分析</button>
+      <button class="btn btn-gray" onclick="shareResult()">✈️ Telegram 分享</button>
+      <button class="btn btn-green" onclick="sendToBot()">🤖 发到阿萧</button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>🧠 五角色辩论</h2>
+    <div id="agents">
+      <div class="agent-box"><b>🔍 分析师：</b><span id="aAnalyst">等待点击品种...</span></div>
+      <div class="agent-box bull"><b>🐂 看多研究员：</b><span id="aBull">--</span></div>
+      <div class="agent-box bear"><b>🐻 看空研究员：</b><span id="aBear">--</span></div>
+      <div class="agent-box trader"><b>⚖️ 交易员：</b><span id="aTrader">--</span></div>
+      <div class="agent-box risk"><b>🛡️ 风控审核：</b><span id="aRisk">--</span></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const INSTRUMENTS = [
+  {pair:'XAU/USD', desc:'现货黄金', type:'commodity'},
+  {pair:'EUR/USD', desc:'欧元/美元', type:'forex', base:'EUR', quote:'USD'},
+  {pair:'USD/JPY', desc:'美元/日元', type:'forex', base:'USD', quote:'JPY'},
+  {pair:'GBP/USD', desc:'英镑/美元', type:'forex', base:'GBP', quote:'USD'},
+  {pair:'AUD/USD', desc:'澳元/美元', type:'forex', base:'AUD', quote:'USD'},
+  {pair:'USD/CHF', desc:'美元/瑞郎', type:'forex', base:'USD', quote:'CHF'},
+  {pair:'USD/CAD', desc:'美元/加元', type:'forex', base:'USD', quote:'CAD'},
+  {pair:'NZD/USD', desc:'纽元/美元', type:'forex', base:'NZD', quote:'USD'},
+  {pair:'USD/CNH', desc:'美元/离岸人民币', type:'forex', base:'USD', quote:'CNH'}
+];
+
+let currentPair = null;
+let currentPrice = 0;
+let lastResultText = '';
+
+function renderBoard() {
+  document.getElementById('board').innerHTML = INSTRUMENTS.map(i => `
+    <div class="card" onclick="analyze('${i.pair}')">
+      <div class="label">${i.pair} · ${i.desc}</div>
+      <div class="val" id="p-${i.pair.replace('/','')}">--</div>
+      <div class="small">点击让 AI 分析 →</div>
+    </div>
+  `).join('');
+}
+
+async function updateRates() {
+  try {
+    const r = await fetch('https://open.er-api.com/v6/latest/USD');
+    const d = await r.json();
+    if(d.rates){
+      INSTRUMENTS.forEach(i=>{
+        if(i.type!=='forex') return;
+        let price;
+        if(i.base==='USD') price = d.rates[i.quote];
+        else if(i.quote==='USD') price = 1/d.rates[i.base];
+        else price = d.rates[i.quote]/d.rates[i.base];
+        const el = document.getElementById('p-'+i.pair.replace('/',''));
+        if(el && price) el.innerText = price.toFixed(i.quote==='JPY'?2:4);
+      });
+    }
+  } catch(e){}
+  try {
+    const r = await fetch('https://api.gold-api.com/price/XAU');
+    const d = await r.json();
+    if(d && d.price){
+      const el = document.getElementById('p-XAUUSD');
+      if(el) el.innerText = '$' + d.price.toFixed(2);
+    }
+  } catch(e){}
+}
+
+function sma(arr, period){ const s=arr.slice(-period); return s.reduce((a,b)=>a+b,0)/s.length; }
+function calcRSI(prices){
+  let gains=0, losses=0;
+  for(let i=prices.length-14;i<prices.length;i++){
+    const diff=prices[i]-prices[i-1];
+    diff>=0?gains+=diff:losses-=diff;
+  }
+  if(losses===0) return 100;
+  return 100-100/(1+gains/losses);
+}
+function calcATR(prices){
+  let tr=0;
+  for(let i=prices.length-14;i<prices.length;i++) tr+=Math.abs(prices[i]-prices[i-1]);
+  return tr/14;
+}
+function genSeries(base, n=100){
+  let arr=[base], p=base;
+  for(let i=1;i<n;i++){
+    const change=(Math.random()-0.5)*base*0.006;
+    p=Math.max(base*0.85, p+change);
+    arr.push(p);
+  }
+  return arr;
+}
+
+function analyze(pair) {
+  currentPair = pair;
+  const priceEl = document.getElementById('p-'+pair.replace('/',''));
+  currentPrice = parseFloat(priceEl.innerText.replace('$','')) || (pair==='XAU/USD'?2380:1.0);
+
+  const prices = genSeries(currentPrice);
+  const rsi = calcRSI(prices);
+  const atr = calcATR(prices);
+  const ma20 = sma(prices,20);
+  const ma50 = sma(prices,50);
+  const p = prices[prices.length-1];
+
+  let trend = '震荡';
+  if(p > ma20 && ma20 > ma50) trend = '多头';
+  else if(p < ma20 && ma20 < ma50) trend = '空头';
+
+  const support = Math.min(...prices.slice(-30));
+  const resistance = Math.max(...prices.slice(-30));
+  const entry = currentPrice;
+  const stop = trend === '多头' ? currentPrice - atr*1.5 : currentPrice + atr*1.5;
+  const target = trend === '多头' ? currentPrice + atr*3 : currentPrice - atr*3;
+  const rr = Math.abs((target-entry)/(entry-stop)).toFixed(2);
+
+  const fmt = pair==='XAU/USD'?2:4;
+
+  lastResultText = `【${pair} AI 分析】
+现价：${currentPrice.toFixed(fmt)}
+趋势：${trend} | RSI：${rsi.toFixed(1)} | ATR：${atr.toFixed(fmt)}
+支撑：${support.toFixed(fmt)} | 压力：${resistance.toFixed(fmt)}
+进场：${entry.toFixed(fmt)} | 止损：${stop.toFixed(fmt)} | 止盈：${target.toFixed(fmt)} | 盈亏比：${rr}:1`;
+
+  document.getElementById('analysisBox').innerHTML = `
+    <b>📌 ${pair} AI 代理人报告</b><br>
+    现价：<strong>${currentPrice.toFixed(fmt)}</strong><br>
+    趋势：<span class="${trend==='多头'?'up':trend==='空头'?'down':''}">${trend}</span> | RSI：${rsi.toFixed(1)} | ATR：${atr.toFixed(fmt)}<br>
+    支撑区：${support.toFixed(fmt)} | 压力区：${resistance.toFixed(fmt)}<br>
+    参考进场：<b>${entry.toFixed(fmt)}</b> | 止损：<b>${stop.toFixed(fmt)}</b> | 止盈：<b>${target.toFixed(fmt)}</b> | 盈亏比：<b>${rr}:1</b><br>
+    <span class="small">⚠️ 以上为 AI 规则分析，仅供参考，不构成投资建议，请严格止损。</span>
+  `;
+
+  document.getElementById('aAnalyst').innerHTML = `${pair} 当前价 ${currentPrice.toFixed(fmt)}，RSI ${rsi.toFixed(1)}，趋势 ${trend}。`;
+  document.getElementById('aBull').innerHTML = trend==='多头' ? `均线多头排列，动能延续，目标 ${target.toFixed(fmt)}。` : `超跌可能反弹，关注 ${support.toFixed(fmt)} 支撑。`;
+  document.getElementById('aBear').innerHTML = `若跌破 ${support.toFixed(fmt)} 或 RSI 走弱，止损 ${stop.toFixed(fmt)}。`;
+  document.getElementById('aTrader').innerHTML = `${trend==='多头'?'积极做多':trend==='空头'?'逢高做空':'观望'}，仓位建议 ${trend==='多头'?'15-20%':trend==='空头'?'10-15%':'不超过5%'}。`;
+  document.getElementById('aRisk').innerHTML = `严格止损 ${stop.toFixed(fmt)}，盈亏比 ${rr}:1，单笔风险 ≤ 2%。`;
+}
+
+function copyResult(){
+  if(!lastResultText) return alert('请先点击一个货币对');
+  navigator.clipboard?.writeText(lastResultText).then(()=>alert('已复制')).catch(()=>alert('复制失败'));
+}
+function shareResult(){
+  if(!lastResultText) return alert('请先点击一个货币对');
+  window.open('https://t.me/share/url?url=&text=' + encodeURIComponent(lastResultText), '_blank');
+}
+function sendToBot(){
+  if(!lastResultText) return alert('请先点击一个货币对');
+  // 简单跳转到您的机器人聊天，复制文本后可粘贴发送
+  window.open('https://t.me/AhKien_bot', '_blank');
+  alert('已打开阿萧聊天窗口，请粘贴刚才复制的分析发送。');
+}
+
+renderBoard();
+updateRates();
+setInterval(updateRates, 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Market Screener</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1220;color:#e5e7eb;font-family:Arial}
+header{padding:18px;background:#111827;position:sticky;top:0;z-index:9}
+h1{margin:0;font-size:24px}.sub{color:#94a3b8;font-size:13px;margin-top:4px}
+.tabs,.filters{display:flex;gap:8px;overflow:auto;padding:12px 16px}
+button{border:1px solid #334155;background:#1e293b;color:#fff;padding:9px 14px;border-radius:20px;white-space:nowrap}
+button.on{background:#2563eb}
+input,select{width:calc(100% - 32px);margin:0 16px 8px;padding:13px;border-radius:12px;border:1px solid #334155;background:#111827;color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;padding:12px 16px 30px}
+.card{background:#111827;border:1px solid #1f2937;border-radius:16px;padding:16px;cursor:pointer}
+.top{display:flex;justify-content:space-between}.sym{font-size:20px;font-weight:bold}
+.name{color:#94a3b8;font-size:13px}.price{font-size:24px;margin:14px 0 4px}
+.up{color:#22c55e}.down{color:#ef4444}.tag{display:inline-block;background:#1e293b;padding:4px 8px;border-radius:8px;font-size:12px;margin:8px 4px 0 0}
+.score{font-weight:bold;color:#facc15}.bar{height:7px;background:#1f2937;border-radius:9px;margin-top:12px}
+.fill{height:100%;background:#22c55e;border-radius:9px}
+#detail{display:none;margin:0 16px 20px;background:#172554;padding:16px;border-radius:16px;line-height:1.7}
+a{color:#60a5fa}
+</style></head><body>
+<header><h1>📊 Market Screener</h1><div class="sub">马股 · 美股 · Forex · 黄金 · BTC · 棕油｜演示数据</div></header>
+<div class="tabs" id="tabs"></div>
+<input id="q" placeholder="搜索代码或名称，例如 MAYBANK / NVDA / XAUUSD">
+<select id="sort"><option value="score">按评分排序</option><option value="chg">按涨跌幅排序</option><option value="price">按价格排序</option></select>
+<div class="filters">
+<button class="f on" data-f="all">全部</button><button class="f" data-f="up">只看上涨</button>
+<button class="f" data-f="down">只看下跌</button><button class="f" data-f="strong">评分 ≥ 80</button>
+</div>
+<div id="detail"></div><div class="grid" id="grid"></div>
+<script>
+const D=[
+["MY","MAYBANK","Malayan Banking",10.42,1.2,86,"银行"],["MY","PBBANK","Public Bank",4.58,.7,82,"银行"],
+["MY","TENAGA","Tenaga Nasional",13.86,-.5,74,"电力"],["MY","IOICORP","IOI Corporation",3.92,2.1,88,"种植"],
+["MY","SDG","SD Guthrie",5.12,1.8,85,"种植"],["MY","KLK","Kuala Lumpur Kepong",21.40,.9,79,"种植"],
+["US","NVDA","NVIDIA",182.40,3.4,94,"AI芯片"],["US","AAPL","Apple",258.10,.8,84,"科技"],
+["US","MSFT","Microsoft",512.30,1.1,89,"科技"],["US","TSLA","Tesla",438.70,-2.3,68,"电动车"],
+["US","META","Meta Platforms",665.20,1.6,87,"社交"],["US","AMZN","Amazon",226.50,.4,81,"电商"],
+["FX","XAUUSD","Gold 黄金",3637,1.5,90,"贵金属"],["FX","EURUSD","Euro / USD",1.085,-.2,62,"外汇"],
+["FX","GBPUSD","Pound / USD",1.272,.3,70,"外汇"],["FX","USDJPY","USD / Yen",156.40,.6,76,"外汇"],
+["CRYPTO","BTCUSD","Bitcoin",49300,4.8,92,"加密货币"],["CRYPTO","ETHUSD","Ethereum",3420,2.9,85,"加密货币"],
+["CRYPTO","SOLUSD","Solana",214,-1.4,66,"加密货币"],
+["COMMODITY","FCPO","棕榈油 Palm Oil",4733,3.95,91,"大宗商品"],["COMMODITY","WTI","原油 Crude Oil",71.80,-.8,64,"能源"],
+["COMMODITY","XAGUSD","Silver 白银",42.60,2.2,83,"贵金属"]];
+let market="ALL",filter="all";
+const markets=[["ALL","🌍 全部"],["MY","🇲🇾 马股"],["US","🇺🇸 美股"],["FX","💱 Forex/黄金"],["CRYPTO","₿ Crypto"],["COMMODITY","🌴 商品"]];
+tabs.innerHTML=markets.map(m=>`<button data-m="${m[0]}" class="${m[0]=='ALL'?'on':''}">${m[1]}</button>`).join("");
+tabs.onclick=e=>{if(!e.target.dataset.m)return;market=e.target.dataset.m;
+document.querySelectorAll("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.m==market));render()};
+document.querySelectorAll(".f").forEach(b=>b.onclick=()=>{filter=b.dataset.f;
+document.querySelectorAll(".f").forEach(x=>x.classList.toggle("on",x==b));render()});
+q.oninput=render;sort.onchange=render;
+function render(){
+let a=D.filter(x=>(market=="ALL"||x[0]==market)&&
+(x[1]+x[2]).toLowerCase().includes(q.value.toLowerCase())&&
+(filter=="all"||filter=="up"&&x[4]>0||filter=="down"&&x[4]<0||filter=="strong"&&x[5]>=80));
+a.sort((x,y)=>sort.value=="score"?y[5]-x[5]:sort.value=="chg"?y[4]-x[4]:y[3]-x[3]);
+grid.innerHTML=a.map(x=>`<div class="card" onclick="show('${x[1]}')">
+<div class="top"><div><div class="sym">${x[1]}</div><div class="name">${x[2]}</div></div>
+<div class="score">${x[5]}分</div></div><div class="price">${x[3].toLocaleString()}</div>
+<div class="${x[4]>=0?'up':'down'}">${x[4]>=0?'▲':'▼'} ${Math.abs(x[4])}%</div>
+<span class="tag">${x[0]}</span><span class="tag">${x[6]}</span>
+<div class="bar"><div class="fill" style="width:${x[5]}%"></div></div></div>`).join("")||"没有符合条件的品种";
+}
+function show(s){let x=D.find(v=>v[1]==s);detail.style.display="block";
+detail.innerHTML=`<b style="font-size:20px">${x[1]} ${x[2]}</b><br>价格：${x[3]}｜涨跌：${x[4]}%｜评分：${x[5]}/100<br>
+判断：${x[5]>=85?"强势，优先观察回调买入机会":x[5]>=75?"偏强，等待确认信号":"中性偏弱，暂时观望"}<br>
+<a href="index.html">← 返回 Forex Agent 首页</a>`;scrollTo({top:detail.offsetTop-90,behavior:"smooth"})}
+render();
+</script></body></html>

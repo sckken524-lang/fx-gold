@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FX AI Agent · 外汇交易复核对话</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #070b14; color: #dbe4f3; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", monospace; font-size: 13px; padding: 12px; }
+  .wrap { max-width: 780px; margin: auto; }
+
+  .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  h1 { font-size: 15px; color: #9fc0ff; display: flex; align-items: center; gap: 8px; }
+  .sub { font-size: 11px; color: #6f7f9c; }
+  .live-dot { width: 8px; height: 8px; background: #22c55e; border-radius: 50%; animation: pulse 1.5s infinite; }
+  @keyframes pulse { 0%{box-shadow:0 0 0 0 rgba(34,197,94,.7)} 70%{box-shadow:0 0 0 8px rgba(34,197,94,0)} 100%{box-shadow:0 0 0 0 rgba(34,197,94,0)} }
+
+  .chat-box { background: #0c1322; border: 1px solid #1f2d47; border-radius: 10px; padding: 12px; height: 55vh; overflow-y: auto; margin-bottom: 10px; }
+  .msg { margin-bottom: 10px; padding: 8px 10px; border-radius: 8px; font-size: 12px; line-height: 1.7; white-space: pre-wrap; word-break: break-word; }
+  .user { background: #1e3a5f; color: #e5edff; border-left: 3px solid #3b82f6; }
+  .agent { background: #0f172a; color: #cbd5e9; border-left: 3px solid #22c55e; }
+  .agent b { color: #8db3ff; }
+
+  .input-row { display: flex; gap: 8px; }
+  .input-row input { flex: 1; background: #0f172a; border: 1px solid #26334a; color: #e2e8f0; padding: 10px; border-radius: 8px; font-size: 13px; outline: none; }
+  .input-row input:focus { border-color: #3b82f6; }
+  .btn { background: #1d4ed8; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+  .btn-gray { background: #1e293b; }
+  .btnrow { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .small { font-size: 11px; color: #6f7f9c; margin-top: 8px; }
+  .tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 10px; background: #1e2b44; color: #8db3ff; margin-right: 4px; }
+  .bull { color: #3ddc97; } .bear { color: #ff6b7a; } .neutral { color: #c9a646; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <h1><span class="live-dot"></span>FX AI AGENT · 交易想法复核</h1>
+    <div class="sub">机构级风控 · 多周期框架 · 冷静复核</div>
+  </div>
+
+  <div id="chatBox" class="chat-box">
+    <div class="msg agent">
+<b>🤖 外汇 AI 代理人已就绪</b>
+你可以输入交易想法，例如：
+「XAUUSD H1 在 2650 放量滞涨，想做空，止损 2662，看 2625」
+「EURUSD H4 突破 1.0850，想做多，止损 1.0820，目标 1.0920」
+我会帮你检查：核心判断、量价结构、盈亏比(R:R)、风控与反向提醒。
+    </div>
+  </div>
+
+  <div class="input-row">
+    <input id="userInput" placeholder="输入你的交易想法或行情数据..." onkeydown="if(event.key==='Enter') sendMsg()" />
+    <button class="btn" onclick="sendMsg()">发送</button>
+  </div>
+
+  <div class="btnrow">
+    <button class="btn btn-gray" onclick="quickFill('XAUUSD H1 在 2650 附近放量滞涨，我想做空，止损 2662，看 2625')">示例：黄金做空</button>
+    <button class="btn btn-gray" onclick="quickFill('EURUSD H4 突破 1.0850，想做多，止损 1.0820，目标 1.0920')">示例：欧美做多</button>
+    <button class="btn btn-gray" onclick="clearChat()">清空对话</button>
+  </div>
+
+  <div class="small">注：本代理为规则引擎复核，不构成投资建议。R:R < 1.5 会自动提示放弃交易。</div>
+</div>
+
+<script>
+const chatBox = document.getElementById('chatBox');
+
+function quickFill(text){
+  document.getElementById('userInput').value = text;
+  document.getElementById('userInput').focus();
+}
+
+function clearChat(){
+  chatBox.innerHTML = '<div class="msg agent"><b>🤖 对话已清空。</b>请输入新的交易想法。</div>';
+}
+
+function addMsg(type, text){
+  const div = document.createElement('div');
+  div.className = 'msg ' + type;
+  div.innerHTML = text;
+  chatBox.appendChild(div);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// 解析输入
+function parseInput(input){
+  const s = input.toUpperCase();
+
+  // 品种
+  let symbol = 'EUR/USD';
+  if(s.includes('XAU') || s.includes('GOLD') || s.includes('黄金')) symbol = 'XAU/USD';
+  else if(s.includes('USDJPY') || s.includes('USD/JPY') || s.includes('日元')) symbol = 'USD/JPY';
+  else if(s.includes('NAS') || s.includes('纳指') || s.includes('NASDAQ')) symbol = 'NAS100';
+  else if(s.includes('GBP') || s.includes('英镑')) symbol = 'GBP/USD';
+  else if(s.includes('BTC') || s.includes('比特币')) symbol = 'BTC/USD';
+
+  // 周期
+  let tf = 'H1';
+  ['M15','M30','H1','H4','D1','W1'].forEach(t=>{ if(s.includes(t)) tf = t; });
+
+  // 方向
+  let dir = 'NEUTRAL';
+  if(s.includes('做多') || s.includes('看多') || s.includes('做空') === false && s.includes('多')) dir = 'LONG';
+  if(s.includes('做空') || s.includes('看空') || s.includes('空')) dir = 'SHORT';
+  if(s.includes('做多') || s.includes('看多')) dir = 'LONG';
+
+  // 数字提取
+  const nums = (input.match(/\d+(\.\d+)?/g) || []).map(Number);
+  let entry = null, stop = null, target = null;
+  if(nums.length >= 1) entry = nums[0];
+  if(nums.length >= 2) stop = nums[1];
+  if(nums.length >= 3) target = nums[2];
+
+  return { symbol, tf, dir, entry, stop, target };
+}
+
+function generateReply(input){
+  const p = parseInput(input);
+  const { symbol, tf, dir, entry, stop, target } = p;
+
+  let lines = [];
+  lines.push(`<b>品种：</b>${symbol} | <b>周期：</b>${tf}`);
+  lines.push(`<b>输入方向：</b>${dir === 'LONG' ? '偏多' : dir === 'SHORT' ? '偏空' : '未明确'}`);
+
+  // 核心判断（简化的规则）
+  let core = '震荡观望';
+  let cls = 'neutral';
+  if(dir === 'LONG'){ core = '偏多（需回踩确认）'; cls = 'bull'; }
+  else if(dir === 'SHORT'){ core = '偏空（需反弹受阻）'; cls = 'bear'; }
+
+  lines.push(`\n<b>1. 核心判断：</b><span class="${cls}">${core}</span>`);
+
+  // 盈亏比
+  let rrText = '未提供完整进场/止损/目标，无法计算 R:R。';
+  let rrOk = false;
+  if(entry && stop && target){
+    const risk = Math.abs(entry - stop);
+    const reward = Math.abs(target - entry);
+    const rr = risk > 0 ? (reward / risk) : 0;
+    rrOk = rr >= 1.5;
+    rrText = `入场 ${entry} | 止损 ${stop} | 目标 ${target} → R:R = <b>${rr.toFixed(2)} : 1</b>`;
+    if(!rrOk) rrText += ` <span class="bear">（低于 1.5，建议放弃或调整）</span>`;
+    else rrText += ` <span class="bull">（符合 ≥1.5 标准）</span>`;
+  }
+  lines.push(`\n<b>2. 盈亏比检查：</b>${rrText}`);
+
+  // 量价与结构提醒
+  lines.push(`\n<b>3. 量价与结构提醒：</b>`);
+  if(input.includes('放量') || input.includes('滞涨')){
+    lines.push(`• 提到“放量滞涨”：警惕主力假突破或流动性扫损，等待收盘确认再入场。`);
+  } else if(input.includes('突破')){
+    lines.push(`• 提到“突破”：需确认突破有效性，防止假突破；可等回踩不破再进。`);
+  } else {
+    lines.push(`• 注意 ${tf} 周期均线方向与关键支撑阻力位，避免追高杀低。`);
+  }
+
+  // 风控与反向提醒
+  lines.push(`\n<b>4. 风控与反向提醒：</b>`);
+  if(dir === 'SHORT'){
+    lines.push(`• 若价格站稳止损位上方或出现强利好（如美元走弱、避险升温），空头逻辑失效。`);
+    lines.push(`• 严格止损：${stop ?? '需明确'}；单笔风险 ≤ 1-2%。`);
+  } else if(dir === 'LONG'){
+    lines.push(`• 若跌破止损或出现利空（如数据超预期、风险资产回落），多头逻辑失效。`);
+    lines.push(`• 严格止损：${stop ?? '需明确'}；单笔风险 ≤ 1-2%。`);
+  } else {
+    lines.push(`• 方向未明确，建议观望，等待清晰信号。`);
+  }
+
+  if(!rrOk && entry && stop && target){
+    lines.push(`\n<span class="bear"><b>结论：</b>R:R 不达标，建议放弃本次交易，重新等待更优位置。</span>`);
+  } else if(rrOk){
+    lines.push(`\n<span class="bull"><b>结论：</b>条件相对合理，但仍需严格执行止损。</span>`);
+  } else {
+    lines.push(`\n<b>结论：</b>请补充完整的进场、止损、目标，以便计算盈亏比。`);
+  }
+
+  lines.push(`\n<span class="tag">仅供参考 · 不构成投资建议</span>`);
+  return lines.join('\n');
+}
+
+function sendMsg(){
+  const input = document.getElementById('userInput').value.trim();
+  if(!input) return;
+  addMsg('user', input);
+  document.getElementById('userInput').value = '';
+
+  // 模拟延迟
+  setTimeout(()=>{
+    const reply = generateReply(input);
+    addMsg('agent', reply);
+  }, 300);
+}
+</script>
+</body>
+</html>

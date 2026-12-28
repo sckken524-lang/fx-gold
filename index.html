@@ -4,14 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="theme-color" content="#070b16">
-<title>Orbex 市场营业时间</title>
+<title>Orbex 市场营业时间 Pro</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: #070b16;
     color: #fff;
-    padding: 0 0 46px 0;
+    padding: 0 0 60px 0;
     -webkit-font-smoothing: antialiased;
   }
   .container { padding: 0 14px; }
@@ -19,66 +19,82 @@
   /* 顶部导航 */
   .topbar {
     display: flex; justify-content: space-between; align-items: center;
-    padding: 14px 14px 10px;
+    padding: 12px 14px;
     position: sticky; top: 0; background: #070b16; z-index: 100;
     border-bottom: 1px solid #0f172a;
   }
-  .logo { font-size: 26px; font-weight: 800; letter-spacing: -1px; }
+  .logo { font-size: 25px; font-weight: 800; letter-spacing: -1px; }
   .logo span { color: #e11d48; }
   .top-actions { display: flex; align-items: center; gap: 8px; }
   .btn-open {
     background: #f0b90b; color: #000; border: none;
-    padding: 7px 18px; border-radius: 50px;
-    font-weight: 700; font-size: 14px;
+    padding: 7px 16px; border-radius: 50px;
+    font-weight: 700; font-size: 13px;
   }
-  .menu-icon { font-size: 22px; color: #fff; padding: 0 4px; }
+  .menu-icon { font-size: 22px; color: #fff; }
 
-  .page-title { font-size: 28px; font-weight: 800; margin: 16px 0 6px; }
-  .page-subtitle { color: #8b9bb4; font-size: 13px; line-height: 1.5; margin-bottom: 18px; }
+  .page-title { font-size: 26px; font-weight: 800; margin: 14px 0 4px; }
+  .page-subtitle { color: #8b9bb4; font-size: 12px; line-height: 1.5; margin-bottom: 14px; }
 
   /* 卡片 */
   .card {
     background: #0f172a;
     border-radius: 16px;
-    padding: 16px;
+    padding: 15px;
     border: 1px solid #1e293b;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
   }
-  .card-title { font-size: 16px; font-weight: 700; color: #f0b90b; margin-bottom: 12px; }
+  .card-title { font-size: 15px; font-weight: 700; color: #f0b90b; margin-bottom: 10px; display:flex; justify-content:space-between; align-items:center;}
 
   /* 服务器时间 */
-  .time-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
-  .time-label { font-size: 12px; color: #8b9bb4; margin-bottom: 4px; }
-  .server-tz { font-size: 18px; font-weight: 800; }
-  .server-clock { font-size: 26px; font-weight: 800; color: #f0b90b; font-variant-numeric: tabular-nums; }
-  .local-clock { font-size: 12px; color: #6b7280; margin-top: 4px; }
+  .time-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 12px; }
+  .time-label { font-size: 11px; color: #8b9bb4; margin-bottom: 3px; }
+  .server-tz { font-size: 17px; font-weight: 800; }
+  .server-clock { font-size: 25px; font-weight: 800; color: #f0b90b; font-variant-numeric: tabular-nums; }
+  .local-clock { font-size: 11px; color: #6b7280; margin-top: 3px; }
 
   /* 交易时段 */
   .session-row {
     display: flex; align-items: center;
-    padding: 9px 0;
+    padding: 8px 0;
     border-bottom: 1px solid #1e293b;
   }
   .session-row:last-child { border-bottom: none; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; margin-right: 10px; flex-shrink: 0; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; flex-shrink: 0; }
   .dot-open { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
   .dot-closed { background: #374151; }
-  .session-name { font-size: 14px; color: #e5e7eb; width: 46px; }
-  .session-city-time { font-size: 12px; color: #6b7280; width: 58px; }
+  .session-name { font-size: 13px; color: #e5e7eb; width: 42px; }
+  .session-city-time { font-size: 11px; color: #6b7280; width: 48px; }
   .session-track {
-    flex: 1; height: 7px; background: #1e293b; border-radius: 4px;
-    overflow: hidden; margin: 0 10px; position: relative;
+    flex: 1; height: 6px; background: #1e293b; border-radius: 4px;
+    overflow: hidden; margin: 0 8px; position: relative;
   }
   .session-fill { position: absolute; top:0; bottom:0; border-radius: 4px; background: #3b82f6; }
   .session-fill.open-fill { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
   .badge {
-    font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 20px;
-    min-width: 46px; text-align: center;
+    font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 20px;
+    min-width: 42px; text-align: center;
   }
   .badge-open { background: #052e1c; color: #34d399; border: 1px solid #10b981; }
   .badge-closed { background: #111827; color: #6b7280; border: 1px solid #1f2937; }
-  .next-open { margin-top: 12px; font-size: 13px; color: #9ca3af; }
+  .next-open { margin-top: 10px; font-size: 12px; color: #9ca3af; }
   .next-open b { color: #fff; }
+
+  /* 搜索与筛选 */
+  .search-bar {
+    display: flex; gap: 8px; margin-bottom: 10px;
+  }
+  .search-bar input {
+    flex: 1; background: #0b1222; border: 1px solid #1e293b;
+    border-radius: 10px; padding: 9px 12px; color: #fff; font-size: 13px;
+  }
+  .search-bar input::placeholder { color: #4b5563; }
+  .filter-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 8px; }
+  .filter-tab {
+    background: #111827; color: #9ca3af; border: 1px solid #1f2937;
+    padding: 5px 12px; border-radius: 20px; font-size: 12px; white-space: nowrap;
+  }
+  .filter-tab.active { background: #f0b90b; color: #000; border-color: #f0b90b; font-weight: 700; }
 
   /* 市场列表 */
   .market-item {
@@ -86,21 +102,25 @@
     background: #0b1222;
     border: 1px solid #1e293b;
     border-radius: 12px;
-    padding: 12px 14px;
+    padding: 11px 12px;
     margin-bottom: 8px;
+    position: relative;
   }
-  .market-item:last-child { margin-bottom: 0; }
   .market-left { flex: 1; min-width: 0; }
-  .market-name { font-size: 15px; font-weight: 700; color: #fff; }
-  .market-symbol { font-size: 12px; color: #6b7280; margin-top: 2px; }
+  .market-name { font-size: 14px; font-weight: 700; color: #fff; display:flex; align-items:center; gap:6px;}
+  .star { cursor: pointer; font-size: 15px; color: #4b5563; }
+  .star.active { color: #f0b90b; }
+  .market-symbol { font-size: 11px; color: #6b7280; margin-top: 2px; }
+  .market-reason { font-size: 10px; color: #6b7280; margin-top: 3px; }
   .status-btn {
-    font-size: 12px; font-weight: 700;
-    padding: 5px 12px; border-radius: 20px;
+    font-size: 11px; font-weight: 700;
+    padding: 5px 10px; border-radius: 20px;
     border: none; flex-shrink: 0;
   }
   .st-open { background: #052e1c; color: #34d399; }
   .st-closed { background: #111827; color: #6b7280; }
   .st-holiday { background: #450a0a; color: #f87171; }
+  .st-early { background: #451a03; color: #fbbf24; }
 
   /* 假期卡片 */
   .holiday-card {
@@ -108,23 +128,33 @@
     border: 1px solid #1e293b;
     border-left: 3px solid #f0b90b;
     border-radius: 12px;
-    padding: 12px 14px;
-    margin-bottom: 10px;
+    padding: 11px 12px;
+    margin-bottom: 8px;
   }
-  .holiday-card:last-child { margin-bottom: 0; }
-  .holiday-date { font-size: 14px; font-weight: 700; color: #fff; }
-  .holiday-market { font-size: 12px; color: #9ca3af; margin-top: 4px; }
-  .holiday-status { font-size: 13px; font-weight: 700; color: #f0b90b; margin-top: 6px; }
+  .holiday-date { font-size: 13px; font-weight: 700; color: #fff; }
+  .holiday-market { font-size: 11px; color: #9ca3af; margin-top: 3px; }
+  .holiday-status { font-size: 12px; font-weight: 700; color: #f0b90b; margin-top: 5px; }
   .holiday-closed { color: #f87171; }
 
-  /* 底部 cookie */
+  /* 底部 Cookie */
   .cookie-bar {
     position: fixed; bottom: 0; left: 0; right: 0;
     background: #111827; border-top: 1px solid #1f2937;
-    padding: 10px 14px; font-size: 11px; color: #9ca3af;
+    padding: 9px 14px; font-size: 11px; color: #9ca3af;
     z-index: 200;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
   }
   .cookie-bar a { color: #fff; text-decoration: underline; }
+  .cookie-close {
+    background: #1f2937; color: #fff; border: none;
+    padding: 4px 10px; border-radius: 6px; font-size: 11px;
+  }
+
+  /* 图例 */
+  .legend { display:flex; gap:10px; font-size:10px; color:#6b7280; margin-top:8px; flex-wrap:wrap;}
+  .legend span { display:flex; align-items:center; gap:4px; }
+  .legend i { width:8px; height:8px; border-radius:2px; display:inline-block;}
+  .l-open{background:#22c55e;} .l-closed{background:#374151;} .l-holiday{background:#f87171;} .l-early{background:#fbbf24;}
 </style>
 </head>
 <body>
@@ -139,7 +169,7 @@
 
 <div class="container">
   <div class="page-title">市场营业时间</div>
-  <div class="page-subtitle">查看当前哪些交易时段开放，下一个交易时段何时开放，以及Orbex服务器时间。下方列出了本网站上的所有市场及其实时开放/关闭状态。</div>
+  <div class="page-subtitle">实时查看交易时段开放情况、下一个开盘倒计时、服务器时间以及全部市场状态。</div>
 
   <!-- 服务器时间 + 交易时段 -->
   <div class="card">
@@ -162,149 +192,258 @@
 
   <!-- 目前市场情况 -->
   <div class="card">
-    <div class="card-title">📈 Orbex 目前的市场情况</div>
+    <div class="card-title">
+      <span>📈 Orbex 目前的市场情况</span>
+      <span style="font-size:10px;color:#6b7280;" id="refreshTime">刷新：--</span>
+    </div>
+
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="搜索黄金、EURUSD、日经..." oninput="renderMarkets()">
+    </div>
+
+    <div class="filter-tabs" id="filterTabs">
+      <button class="filter-tab active" onclick="setFilter('all', this)">全部</button>
+      <button class="filter-tab" onclick="setFilter('fav', this)">⭐ 收藏</button>
+      <button class="filter-tab" onclick="setFilter('forex', this)">外汇</button>
+      <button class="filter-tab" onclick="setFilter('metal', this)">贵金属</button>
+      <button class="filter-tab" onclick="setFilter('index', this)">指数</button>
+      <button class="filter-tab" onclick="setFilter('crypto', this)">加密</button>
+      <button class="filter-tab" onclick="setFilter('energy', this)">能源</button>
+    </div>
+
     <div id="marketList"></div>
+
+    <div class="legend">
+      <span><i class="l-open"></i>打开</span>
+      <span><i class="l-closed"></i>关闭</span>
+      <span><i class="l-holiday"></i>假日休市</span>
+      <span><i class="l-early"></i>提前收盘</span>
+    </div>
   </div>
 
   <!-- 假日营业时间 -->
   <div class="card">
     <div class="card-title">📅 假日营业时间</div>
-    <div style="font-size:12px; color:#8b9bb4; margin-bottom:12px;">未来两周交易时间将有所调整。时间均为 Orbex 服务器时间。</div>
+    <div style="font-size:11px; color:#8b9bb4; margin-bottom:10px;">未来两周交易时间将有所调整。时间均为 Orbex 服务器时间。</div>
     <div id="holidayList"></div>
   </div>
 </div>
 
-<div class="cookie-bar">
-  Orbex 网站使用 Cookie，继续浏览即表示您同意并接受我们的 Cookie 政策。了解更多信息，请<a href="#">点击此处</a>。
+<div class="cookie-bar" id="cookieBar">
+  <span>Orbex 网站使用 Cookie，继续浏览即表示您同意并接受 Cookie 政策。<a href="#">点击此处</a></span>
+  <button class="cookie-close" onclick="document.getElementById('cookieBar').style.display='none'">关闭</button>
 </div>
 
 <script>
-// ================= 配置区 =================
+// ================= 市场配置（含交易所区域） =================
 const MARKETS = [
-  { name: '黄金', symbol: 'XAU/USD', type: 'metal' },
-  { name: '白银', symbol: 'XAG/USD', type: 'metal' },
-  { name: 'WTI原油', symbol: 'WTI', type: 'energy' },
-  { name: '纳斯达克100指数', symbol: 'NAS100', type: 'index' },
-  { name: '道琼斯 美国30指数', symbol: 'DJ30', type: 'index' },
-  { name: '欧元/美元', symbol: 'EUR/USD', type: 'forex' },
-  { name: '英镑/美元', symbol: 'GBP/USD', type: 'forex' },
-  { name: '美元/日元', symbol: 'USD/JPY', type: 'forex' },
-  { name: '澳大利亚 200', symbol: 'AUS200', type: 'index' },
-  { name: '日经225', symbol: 'JP225', type: 'index' },
-  { name: 'DAX 40', symbol: 'GER40', type: 'index' },
-  { name: '富时100指数', symbol: 'UK100', type: 'index' },
-  { name: '西班牙 35', symbol: 'ESP35', type: 'index' },
-  { name: '法国 40', symbol: 'FRA40', type: 'index' },
-  { name: '香港50', symbol: 'HK50', type: 'index' },
-  { name: '标准普尔500指数', symbol: 'SPX500', type: 'index' },
-  { name: '比特币', symbol: 'BTC/USD', type: 'crypto' },
-  { name: '以太坊', symbol: 'ETH/USD', type: 'crypto' },
-  { name: '白金', symbol: 'XPT/USD', type: 'metal' },
-  { name: '钯金', symbol: 'XPD/USD', type: 'metal' }
+  { id:'xau', name:'黄金', symbol:'XAU/USD', type:'metal', region:'global' },
+  { id:'xag', name:'白银', symbol:'XAG/USD', type:'metal', region:'global' },
+  { id:'wti', name:'WTI原油', symbol:'WTI', type:'energy', region:'global' },
+  { id:'nas', name:'纳斯达克100指数', symbol:'NAS100', type:'index', region:'us' },
+  { id:'dj', name:'道琼斯 美国30指数', symbol:'DJ30', type:'index', region:'us' },
+  { id:'spx', name:'标准普尔500指数', symbol:'SPX500', type:'index', region:'us' },
+  { id:'eurusd', name:'欧元/美元', symbol:'EUR/USD', type:'forex', region:'global' },
+  { id:'gbpusd', name:'英镑/美元', symbol:'GBP/USD', type:'forex', region:'global' },
+  { id:'usdjpy', name:'美元/日元', symbol:'USD/JPY', type:'forex', region:'global' },
+  { id:'aud200', name:'澳大利亚 200', symbol:'AUS200', type:'index', region:'au' },
+  { id:'jp225', name:'日经225', symbol:'JP225', type:'index', region:'jp' },
+  { id:'ger40', name:'DAX 40', symbol:'GER40', type:'index', region:'eu' },
+  { id:'uk100', name:'富时100指数', symbol:'UK100', type:'index', region:'eu' },
+  { id:'esp35', name:'西班牙 35', symbol:'ESP35', type:'index', region:'eu' },
+  { id:'fra40', name:'法国 40', symbol:'FRA40', type:'index', region:'eu' },
+  { id:'hk50', name:'香港50', symbol:'HK50', type:'index', region:'hk' },
+  { id:'btc', name:'比特币', symbol:'BTC/USD', type:'crypto', region:'crypto' },
+  { id:'eth', name:'以太坊', symbol:'ETH/USD', type:'crypto', region:'crypto' },
+  { id:'xpt', name:'白金', symbol:'XPT/USD', type:'metal', region:'global' },
+  { id:'xpd', name:'钯金', symbol:'XPD/USD', type:'metal', region:'global' }
 ];
 
-// 交易时段（GMT+2 近似区间）
+// 交易时段（GMT+2 近似）
 const SESSIONS = [
-  { name: '悉尼', start: 23, end: 8 },
-  { name: '东京', start: 1, end: 10 },
-  { name: '伦敦', start: 9, end: 18 },
-  { name: '纽约', start: 15, end: 24 }
+  { name:'悉尼', start:23, end:8 },
+  { name:'东京', start:1, end:10 },
+  { name:'伦敦', start:9, end:18 },
+  { name:'纽约', start:15, end:24 }
 ];
 
-// 假日数据（根据截图）
+// 假日数据
 const HOLIDAYS = [
-  { date: '2026-12-28', title: '节礼日（替代日）', market: '富时100指数', status: '关闭' },
-  { date: '2026-12-31', title: '圣诞节/新年提前关门', market: '澳大利亚 200', status: '提前收盘 05:10 GMT+2' },
-  { date: '2026-12-31', title: '除夕夜', market: '西班牙35 / 法国40 / DAX 40', status: '关闭' },
-  { date: '2027-01-01', title: '元旦', market: 'DAX 40 / 香港50 / 日经225 / 纳斯达克100 / 富时100 / 道琼斯 / 标准普尔500指数', status: '关闭' }
+  { date:'2026-12-28', title:'节礼日（替代日）', market:'富时100指数', status:'关闭' },
+  { date:'2026-12-31', title:'圣诞节/新年提前关门', market:'澳大利亚 200', status:'提前收盘 05:10 GMT+2' },
+  { date:'2026-12-31', title:'除夕夜', market:'西班牙35 / 法国40 / DAX 40', status:'关闭' },
+  { date:'2027-01-01', title:'元旦', market:'DAX 40 / 香港50 / 日经225 / 纳斯达克100 / 富时100 / 道琼斯 / 标准普尔500指数', status:'关闭' }
 ];
 
-// ================= 工具函数 =================
+let currentFilter = 'all';
+let favorites = JSON.parse(localStorage.getItem('orbex_favs') || '[]');
+
+// ================= 时间工具 =================
 function getServerNow() {
   const now = new Date();
   const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
   return new Date(utcMs + 2 * 3600000);
 }
+function pad(n){ return String(n).padStart(2,'0'); }
 
-function pad(n) { return String(n).padStart(2, '0'); }
+// 判断区域交易所是否在交易时段（简化真实时间）
+function inRegionHours(region, hour, day) {
+  if (day === 0 || day === 6) return false; // 周末全休，加密除外
 
-// 核心：更真实的开市判断
-function isMarketOpen(serverNow, marketType, marketName) {
-  const day = serverNow.getDay(); // 0=周日, 1=周一 ... 6=周六
-  const month = serverNow.getMonth() + 1;
-  const date = serverNow.getDate();
-  const hour = serverNow.getHours();
+  if (region === 'au') return hour >= 1 && hour < 7;      // 澳指
+  if (region === 'jp') return hour >= 2 && hour < 8;      // 日经
+  if (region === 'hk') return hour >= 3 && hour < 9;      // 香港
+  if (region === 'eu') return hour >= 9 && hour < 18;     // 欧指
+  if (region === 'us') return hour >= 16 && hour < 23;    // 美股
+  if (region === 'global') return hour >= 1 && hour < 23; // 外汇/贵金属/原油近似
 
-  // 加密货币 7×24
-  if (marketType === 'crypto') return true;
-
-  // 周六、周日休市
-  if (day === 0 || day === 6) return false;
-
-  // 元旦当天休市
-  if (month === 1 && date === 1) return false;
-
-  // 12月28日：只关闭富时100指数（节礼日替代日）
-  if (month === 12 && date === 28 && marketName.includes('富时')) return false;
-
-  // 12月31日特殊安排
-  if (month === 12 && date === 31) {
-    if (marketName.includes('澳大利亚')) {
-      return hour < 5; // 05:10 GMT+2 提前收盘
-    }
-    if (marketName.includes('DAX') || marketName.includes('法国') || marketName.includes('西班牙')) {
-      return false;
-    }
-  }
-
-  // 周五晚间 23:00 后逐步休市（简化）
-  if (day === 5 && hour >= 23) return false;
-
-  // 其余正常开放
   return true;
 }
 
-// 假日特殊标签
-function getHolidayStatus(serverNow, marketName) {
-  const m = serverNow.getMonth() + 1;
-  const d = serverNow.getDate();
-  const key = `${m}-${d}`;
+// 核心状态：返回 { status: open/closed/holiday/early, reason }
+function getMarketState(serverNow, market) {
+  const day = serverNow.getDay();
+  const month = serverNow.getMonth() + 1;
+  const date = serverNow.getDate();
+  const hour = serverNow.getHours();
+  const minute = serverNow.getMinutes();
 
-  if (key === '12-28' && marketName.includes('富时')) return '关闭';
-  if (key === '12-31' && marketName.includes('澳大利亚')) return '提前收盘 05:10 GMT+2';
-  if (key === '12-31' && (marketName.includes('DAX') || marketName.includes('西班牙') || marketName.includes('法国'))) return '关闭';
-  if (key === '1-1' && (marketName.includes('DAX') || marketName.includes('香港') || marketName.includes('日经') || marketName.includes('纳斯达克') || marketName.includes('富时') || marketName.includes('道琼斯') || marketName.includes('标准普尔'))) return '关闭';
+  // 加密 7×24
+  if (market.type === 'crypto') {
+    return { status:'open', reason:'24/7 全天候交易' };
+  }
 
-  return null;
+  // 周末
+  if (day === 0 || day === 6) {
+    return { status:'closed', reason:'周末休市' };
+  }
+
+  // 元旦
+  if (month === 1 && date === 1) {
+    return { status:'holiday', reason:'元旦休市' };
+  }
+
+  // 12/28 富时100 假日
+  if (month === 12 && date === 28 && market.name.includes('富时')) {
+    return { status:'holiday', reason:'节礼日替代日休市' };
+  }
+
+  // 12/31 澳大利亚提前收盘
+  if (month === 12 && date === 31 && market.name.includes('澳大利亚')) {
+    if (hour < 5 || (hour === 5 && minute <= 10)) {
+      return { status:'early', reason:'提前收盘 05:10 GMT+2' };
+    }
+    return { status:'closed', reason:'已提前收盘' };
+  }
+
+  // 12/31 欧洲指数关闭
+  if (month === 12 && date === 31 && (market.name.includes('DAX') || market.name.includes('法国') || market.name.includes('西班牙'))) {
+    return { status:'holiday', reason:'除夕夜休市' };
+  }
+
+  // 非交易时段
+  if (!inRegionHours(market.region, hour, day)) {
+    return { status:'closed', reason:'非该交易所交易时段' };
+  }
+
+  return { status:'open', reason:'交易中' };
 }
 
-// ================= 渲染 =================
+// 搜索/筛选状态
+function setFilter(f, el) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  renderMarkets();
+}
+
+// 收藏切换
+function toggleFav(id) {
+  if (favorites.includes(id)) favorites = favorites.filter(x => x !== id);
+  else favorites.push(id);
+  localStorage.setItem('orbex_favs', JSON.stringify(favorites));
+  renderMarkets();
+}
+
+// 渲染市场列表
+function renderMarkets() {
+  const serverNow = getServerNow();
+  const keyword = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const listEl = document.getElementById('marketList');
+  listEl.innerHTML = '';
+
+  let filtered = MARKETS.filter(m => {
+    if (currentFilter === 'fav') return favorites.includes(m.id);
+    if (currentFilter !== 'all') return m.type === currentFilter;
+    return true;
+  });
+
+  if (keyword) {
+    filtered = filtered.filter(m =>
+      m.name.toLowerCase().includes(keyword) ||
+      m.symbol.toLowerCase().includes(keyword)
+    );
+  }
+
+  // 收藏置顶
+  filtered.sort((a,b) => {
+    const fa = favorites.includes(a.id) ? 1 : 0;
+    const fb = favorites.includes(b.id) ? 1 : 0;
+    return fb - fa;
+  });
+
+  if (filtered.length === 0) {
+    listEl.innerHTML = `<div style="text-align:center;color:#6b7280;padding:20px;font-size:13px;">没有找到匹配的市场</div>`;
+    return;
+  }
+
+  filtered.forEach(mk => {
+    const st = getMarketState(serverNow, mk);
+    let btnClass = 'st-closed';
+    let btnText = '关闭';
+
+    if (st.status === 'open') { btnClass='st-open'; btnText='打开'; }
+    else if (st.status === 'holiday') { btnClass='st-holiday'; btnText='假日'; }
+    else if (st.status === 'early') { btnClass='st-early'; btnText='提前'; }
+
+    const isFav = favorites.includes(mk.id);
+
+    listEl.innerHTML += `
+      <div class="market-item">
+        <div class="market-left">
+          <div class="market-name">
+            <span class="star ${isFav?'active':''}" onclick="toggleFav('${mk.id}')">${isFav?'★':'☆'}</span>
+            ${mk.name}
+          </div>
+          <div class="market-symbol">${mk.symbol}</div>
+          <div class="market-reason">${st.reason}</div>
+        </div>
+        <button class="status-btn ${btnClass}">${btnText}</button>
+      </div>
+    `;
+  });
+}
+
+// 主渲染
 function render() {
   const serverNow = getServerNow();
-  const h = pad(serverNow.getHours());
-  const m = pad(serverNow.getMinutes());
-  const s = pad(serverNow.getSeconds());
-
-  document.getElementById('serverClock').textContent = `${h}:${m}:${s}`;
+  document.getElementById('serverClock').textContent = `${pad(serverNow.getHours())}:${pad(serverNow.getMinutes())}:${pad(serverNow.getSeconds())}`;
   document.getElementById('serverDate').textContent = `${serverNow.getFullYear()}-${pad(serverNow.getMonth()+1)}-${pad(serverNow.getDate())}`;
+  document.getElementById('localClock').textContent = `你的时间：${new Date().toLocaleTimeString('zh-CN',{hour12:false})}`;
+  document.getElementById('refreshTime').textContent = `刷新：${pad(serverNow.getHours())}:${pad(serverNow.getMinutes())}`;
 
-  const local = new Date();
-  document.getElementById('localClock').textContent = `你的时间：${local.toLocaleTimeString('zh-CN', { hour12: false })}`;
-
-  // --- 交易时段 ---
+  // 时段
   const sessionList = document.getElementById('sessionList');
   sessionList.innerHTML = '';
   const currHour = serverNow.getHours();
   const day = serverNow.getDay();
   let nextOpenText = '';
+  let minWait = 999;
 
   SESSIONS.forEach(sess => {
     let openNow = false;
-    if (sess.start < sess.end) {
-      openNow = currHour >= sess.start && currHour < sess.end;
-    } else {
-      openNow = currHour >= sess.start || currHour < sess.end;
-    }
+    if (sess.start < sess.end) openNow = currHour >= sess.start && currHour < sess.end;
+    else openNow = currHour >= sess.start || currHour < sess.end;
     if (day === 0 || day === 6) openNow = false;
 
     const leftPct = (sess.start / 24) * 100;
@@ -316,49 +455,28 @@ function render() {
         <div class="session-name">${sess.name}</div>
         <div class="session-city-time">${pad(sess.start)}:00</div>
         <div class="session-track">
-          <div class="session-fill ${openNow ? 'open-fill' : ''}" style="left:${leftPct}%; width:${widthPct}%;"></div>
+          <div class="session-fill ${openNow ? 'open-fill' : ''}" style="left:${leftPct}%;width:${widthPct}%;"></div>
         </div>
         <div class="badge ${openNow ? 'badge-open' : 'badge-closed'}">${openNow ? '打开' : '关闭'}</div>
       </div>
     `;
 
-    if (!openNow && !nextOpenText) {
-      let waitHours = (sess.start - currHour + 24) % 24;
-      if (waitHours === 0) waitHours = 24;
-      nextOpenText = `${sess.name}，约${waitHours}小时后`;
+    if (!openNow) {
+      let wait = (sess.start - currHour + 24) % 24;
+      if (wait === 0) wait = 24;
+      if (wait < minWait) {
+        minWait = wait;
+        nextOpenText = `${sess.name}，约${wait}小时后`;
+      }
     }
   });
 
   document.getElementById('nextOpen').innerHTML = `下一个打开：<b>${nextOpenText || '—'}</b>`;
 
-  // --- 市场情况 ---
-  const marketList = document.getElementById('marketList');
-  marketList.innerHTML = '';
+  // 市场
+  renderMarkets();
 
-  MARKETS.forEach(mk => {
-    const openNow = isMarketOpen(serverNow, mk.type, mk.name);
-    const holidayStatus = getHolidayStatus(serverNow, mk.name);
-
-    let btnClass = openNow ? 'st-open' : 'st-closed';
-    let btnText = openNow ? '打开' : '关闭';
-
-    if (holidayStatus) {
-      btnClass = 'st-holiday';
-      btnText = '假日';
-    }
-
-    marketList.innerHTML += `
-      <div class="market-item">
-        <div class="market-left">
-          <div class="market-name">${mk.name}</div>
-          <div class="market-symbol">${mk.symbol}</div>
-        </div>
-        <button class="status-btn ${btnClass}">${btnText}</button>
-      </div>
-    `;
-  });
-
-  // --- 假日列表 ---
+  // 假日
   const holidayList = document.getElementById('holidayList');
   holidayList.innerHTML = '';
   HOLIDAYS.forEach(hol => {
@@ -373,7 +491,6 @@ function render() {
   });
 }
 
-// 每秒刷新
 setInterval(render, 1000);
 render();
 </script>

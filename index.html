@@ -11,22 +11,24 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     background: #070b16;
     color: #fff;
-    padding: 0 0 40px 0;
+    padding: 0 0 46px 0;
     -webkit-font-smoothing: antialiased;
   }
   .container { padding: 0 14px; }
-  /* 顶栏 */
+
+  /* 顶部导航 */
   .topbar {
     display: flex; justify-content: space-between; align-items: center;
     padding: 14px 14px 10px;
     position: sticky; top: 0; background: #070b16; z-index: 100;
+    border-bottom: 1px solid #0f172a;
   }
   .logo { font-size: 26px; font-weight: 800; letter-spacing: -1px; }
   .logo span { color: #e11d48; }
   .top-actions { display: flex; align-items: center; gap: 8px; }
   .btn-open {
     background: #f0b90b; color: #000; border: none;
-    padding: 8px 18px; border-radius: 50px;
+    padding: 7px 18px; border-radius: 50px;
     font-weight: 700; font-size: 14px;
   }
   .menu-icon { font-size: 22px; color: #fff; padding: 0 4px; }
@@ -42,8 +44,7 @@
     border: 1px solid #1e293b;
     margin-bottom: 14px;
   }
-  .card-title { font-size: 16px; font-weight: 700; color: #fff; margin-bottom: 12px; }
-  .card-title span { color: #f0b90b; }
+  .card-title { font-size: 16px; font-weight: 700; color: #f0b90b; margin-bottom: 12px; }
 
   /* 服务器时间 */
   .time-row { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
@@ -154,20 +155,20 @@
       </div>
     </div>
 
-    <div class="card-title"><span>交易时段</span></div>
+    <div class="card-title">交易时段</div>
     <div id="sessionList"></div>
     <div class="next-open" id="nextOpen">下一个打开：计算中...</div>
   </div>
 
   <!-- 目前市场情况 -->
   <div class="card">
-    <div class="card-title"><span>📈 Orbex 目前的市场情况</span></div>
+    <div class="card-title">📈 Orbex 目前的市场情况</div>
     <div id="marketList"></div>
   </div>
 
   <!-- 假日营业时间 -->
   <div class="card">
-    <div class="card-title"><span>📅 假日营业时间</span></div>
+    <div class="card-title">📅 假日营业时间</div>
     <div style="font-size:12px; color:#8b9bb4; margin-bottom:12px;">未来两周交易时间将有所调整。时间均为 Orbex 服务器时间。</div>
     <div id="holidayList"></div>
   </div>
@@ -179,7 +180,6 @@
 
 <script>
 // ================= 配置区 =================
-// 全部市场（对应你截图中的列表）
 const MARKETS = [
   { name: '黄金', symbol: 'XAU/USD', type: 'metal' },
   { name: '白银', symbol: 'XAG/USD', type: 'metal' },
@@ -203,7 +203,7 @@ const MARKETS = [
   { name: '钯金', symbol: 'XPD/USD', type: 'metal' }
 ];
 
-// 交易时段（服务器时间 GMT+2 近似区间）
+// 交易时段（GMT+2 近似区间）
 const SESSIONS = [
   { name: '悉尼', start: 23, end: 8 },
   { name: '东京', start: 1, end: 10 },
@@ -220,7 +220,6 @@ const HOLIDAYS = [
 ];
 
 // ================= 工具函数 =================
-// 获取 GMT+2 服务器时间
 function getServerNow() {
   const now = new Date();
   const utcMs = now.getTime() + now.getTimezoneOffset() * 60000;
@@ -229,40 +228,51 @@ function getServerNow() {
 
 function pad(n) { return String(n).padStart(2, '0'); }
 
-// 判断市场是否开放（简化实盘逻辑）
-function isMarketOpen(serverNow, marketType) {
-  const day = serverNow.getDay(); // 0=周日, 6=周六
+// 核心：更真实的开市判断
+function isMarketOpen(serverNow, marketType, marketName) {
+  const day = serverNow.getDay(); // 0=周日, 1=周一 ... 6=周六
   const month = serverNow.getMonth() + 1;
   const date = serverNow.getDate();
+  const hour = serverNow.getHours();
 
   // 加密货币 7×24
   if (marketType === 'crypto') return true;
 
-  // 周末休市
+  // 周六、周日休市
   if (day === 0 || day === 6) return false;
 
-  // 元旦休市
+  // 元旦当天休市
   if (month === 1 && date === 1) return false;
 
-  // 截图中的特定假日
-  if (month === 12 && (date === 28 || date === 31)) return false;
+  // 12月28日：只关闭富时100指数（节礼日替代日）
+  if (month === 12 && date === 28 && marketName.includes('富时')) return false;
 
+  // 12月31日特殊安排
+  if (month === 12 && date === 31) {
+    if (marketName.includes('澳大利亚')) {
+      return hour < 5; // 05:10 GMT+2 提前收盘
+    }
+    if (marketName.includes('DAX') || marketName.includes('法国') || marketName.includes('西班牙')) {
+      return false;
+    }
+  }
+
+  // 周五晚间 23:00 后逐步休市（简化）
+  if (day === 5 && hour >= 23) return false;
+
+  // 其余正常开放
   return true;
 }
 
-// 判断是否特殊假日状态
+// 假日特殊标签
 function getHolidayStatus(serverNow, marketName) {
   const m = serverNow.getMonth() + 1;
   const d = serverNow.getDate();
   const key = `${m}-${d}`;
 
-  // 12月31日 澳大利亚200提前收盘
-  if (key === '12-31' && marketName.includes('澳大利亚')) return '提前收盘 05:10 GMT+2';
-  // 12月31日 欧洲指数关闭
-  if (key === '12-31' && (marketName.includes('DAX') || marketName.includes('西班牙') || marketName.includes('法国'))) return '关闭';
-  // 12月28日 富时关闭
   if (key === '12-28' && marketName.includes('富时')) return '关闭';
-  // 1月1日 大部分指数关闭
+  if (key === '12-31' && marketName.includes('澳大利亚')) return '提前收盘 05:10 GMT+2';
+  if (key === '12-31' && (marketName.includes('DAX') || marketName.includes('西班牙') || marketName.includes('法国'))) return '关闭';
   if (key === '1-1' && (marketName.includes('DAX') || marketName.includes('香港') || marketName.includes('日经') || marketName.includes('纳斯达克') || marketName.includes('富时') || marketName.includes('道琼斯') || marketName.includes('标准普尔'))) return '关闭';
 
   return null;
@@ -274,6 +284,7 @@ function render() {
   const h = pad(serverNow.getHours());
   const m = pad(serverNow.getMinutes());
   const s = pad(serverNow.getSeconds());
+
   document.getElementById('serverClock').textContent = `${h}:${m}:${s}`;
   document.getElementById('serverDate').textContent = `${serverNow.getFullYear()}-${pad(serverNow.getMonth()+1)}-${pad(serverNow.getDate())}`;
 
@@ -296,7 +307,6 @@ function render() {
     }
     if (day === 0 || day === 6) openNow = false;
 
-    // 计算进度条位置 (0-24小时)
     const leftPct = (sess.start / 24) * 100;
     const widthPct = ((sess.end - sess.start + 24) % 24) / 24 * 100;
 
@@ -313,7 +323,6 @@ function render() {
     `;
 
     if (!openNow && !nextOpenText) {
-      // 简化：找下一个即将开放的市场
       let waitHours = (sess.start - currHour + 24) % 24;
       if (waitHours === 0) waitHours = 24;
       nextOpenText = `${sess.name}，约${waitHours}小时后`;
@@ -325,8 +334,9 @@ function render() {
   // --- 市场情况 ---
   const marketList = document.getElementById('marketList');
   marketList.innerHTML = '';
+
   MARKETS.forEach(mk => {
-    const openNow = isMarketOpen(serverNow, mk.type);
+    const openNow = isMarketOpen(serverNow, mk.type, mk.name);
     const holidayStatus = getHolidayStatus(serverNow, mk.name);
 
     let btnClass = openNow ? 'st-open' : 'st-closed';
@@ -363,7 +373,7 @@ function render() {
   });
 }
 
-// 每秒刷新（自动换日期、实时时钟）
+// 每秒刷新
 setInterval(render, 1000);
 render();
 </script>
